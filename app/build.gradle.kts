@@ -16,6 +16,17 @@ android {
         versionName = "0.1.0"
     }
 
+    // Fast debug-nøkkel i repoet, slik at nye testbygg kan installeres over
+    // gamle uten å avinstallere. Den er offentlig og kun for testversjoner.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

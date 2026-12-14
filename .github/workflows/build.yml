@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # for å publisere APK som forhåndsutgivelse
 
 jobs:
   build:
@@ -33,3 +33,19 @@ jobs:
           name: eab-fartsskriver-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # Legger APK-en ut som en vanlig fil under «Releases», slik at den kan
+      # lastes ned og installeres direkte fra nettleseren på telefonen.
+      - name: Publiser APK som forhåndsutgivelse «utvikling»
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk eab-fartsskriver.apk
+          gh release delete utvikling --yes --cleanup-tag || true
+          gh release create utvikling eab-fartsskriver.apk \
+            --prerelease \
+            --target "$SHA" \
+            --title "Utviklingsversjon (siste bygg)" \
+            --notes "Testversjon bygget automatisk fra ${SHA:0:7}. Ikke for daglig bruk ennå."
