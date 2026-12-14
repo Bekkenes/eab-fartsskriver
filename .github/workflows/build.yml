@@ -25,7 +25,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Bygg debug-APK og kjør enhetstester
-        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest
+        run: ./gradlew --no-daemon :regelmotor:test assembleDebug testDebugUnitTest
+
+      - name: Last opp testrapport for regelmotoren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regelmotor-testrapport
+          path: regelmotor/build/reports/tests/test
+          if-no-files-found: ignore
 
       - name: Last opp APK
         uses: actions/upload-artifact@v4

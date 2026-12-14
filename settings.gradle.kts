@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "eab-fartsskriver"
 include(":app")
+include(":regelmotor")

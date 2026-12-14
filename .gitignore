@@ -13,3 +13,4 @@
 *.keystore
 *.jks
 !app/debug.keystore
+/regelmotor/build/
