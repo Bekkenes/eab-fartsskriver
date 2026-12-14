@@ -1,6 +1,7 @@
 # Planlagt arkitektur for regelmotoren (steg 2)
 
-Dette er et notat om hvordan regelmotoren skal bygges. Den er **ikke** implementert ennå.
+Dette notatet beskriver regelmotoren. Første versjon er implementert i modulen `:regelmotor` (steg 2).
+Se avsnittet «Status for v1» nederst for hva som er dekket, og hvilke forenklinger som er gjort.
 
 ## Mål
 
@@ -84,3 +85,38 @@ Nøyaktige tall og unntak verifiseres mot gjeldende regelverk (Lovdata og EUR-Le
 
 - Lesing av sjåførkort eller fartsskriverfiler (.ddd).
 - Synkronisering eller sky-lagring.
+
+## Status for v1 (steg 2)
+
+Regelverksversjonen står i `Regelverk.kt` (`Regelverk.VERSJON`, kilder og dato for kontroll) og kan vises i Regler-fanen.
+Inngangen er `Regelmotor.vurder(aktiviteter, naa)`, som gir et `Sammendrag` med det Oversikt-fanen trenger, og
+`Regelmotor.historikk(...)` for Logg-fanen.
+
+| Regel | Klasse | Kilde |
+|---|---|---|
+| Pause etter 4 t 30 min (45 eller 15 + 30) | `PauseRegel` | EU 561/2006 art. 7 |
+| Daglig kjøretid 9 t / 10 t to ganger i uken | `DagligKjoretidRegel` | art. 6 nr. 1 |
+| Ukentlig 56 t og 90 t over to uker | `UkentligKjoretidRegel` | art. 6 nr. 2 og 3 |
+| Døgnhvile 11 t, redusert 9 t (maks 3), delt 3 + 9 | `DognhvileRegel`, `Arbeidsdognberegning` | art. 8 nr. 2 og 4 |
+| Ferge/tog-avbrudd i hvile | `Tidslinje.hvileblokker` | art. 9 |
+| Ukehvile 45 t / 24 t, seks 24-timersperioder, kompensasjon | `UkehvileRegel` | art. 8 nr. 6 og 7 |
+| Merknad om uforutsette hendelser følger bruddet | `Regelmotor` | art. 12 |
+| Pause etter 6 t arbeid, 30/45 min per dag | `ArbeidstidRegel` | FATS § 15 |
+| Nattarbeid maks 10 t | `ArbeidstidRegel` | FATS § 12 og § 5 nr. 8 |
+| Maks 60 t i uken, snitt 48 t (vises) | `ArbeidstidRegel` | FATS § 13 |
+
+Alvorlighetsgrad (MI, SI, VSI, MSI) følger kommisjonsforordning (EU) 2016/403. FATS-brudd og manglende
+kompensasjon har ingen kategori i 2016/403 og får `alvorlighet = null`.
+
+**Viktig avvik fra prototypen:** FATS § 5 nr. 8 definerer nattarbeid som arbeid mellom **21:00 og 06:00**,
+ikke 00:00–04:00. Motoren bruker 21–06 som standard (`Innstillinger.nattStart`/`nattSlutt`).
+
+**Forenklinger og ting som ikke er dekket ennå:**
+
+- Hull i loggen regnes som hvile.
+- 10-timersdag regnes til uken der arbeidsdøgnet starter.
+- To reduserte ukehviler på rad er brudd; unntaket for internasjonal transport (art. 8 nr. 6, 2020/1054) er ikke med.
+- En ukehvile som deles mellom to uker, vurderes bare som rekkefølge (ikke per uke).
+- Kompensasjon kan dekkes av en senere hvile på minst 9 t + underskuddet (45 t + underskuddet om den er en normal ukehvile).
+- Gjennomsnittet på 48 t (FATS § 13) vises som status, ikke som brudd.
+- Flere sjåfører (art. 8 nr. 5), unntak etter art. 13 og lesing av sjåførkort er utenfor v1.
