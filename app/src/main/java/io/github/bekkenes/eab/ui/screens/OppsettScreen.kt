@@ -58,7 +58,7 @@ class OppsettHandlinger(
     val settSjafor: (String) -> Unit,
     val settForhaandsvarsel: (Boolean) -> Unit,
     val settAutoGps: (Boolean) -> Unit,
-    val lagreBilde: (Bildetype, Uri) -> Unit,
+    val velgBilde: (Bildetype, Uri) -> Unit,
     val fjernBilder: () -> Unit,
 )
 
@@ -97,7 +97,7 @@ fun OppsettScreen(oppsett: Oppsett, h: OppsettHandlinger, modifier: Modifier = M
             Bildevalg("Firmalogo", "Kvadratisk ikon til venstre", Bildetype.Logo, h)
             Bildevalg("Profilbilde", "Rundt bilde til høyre", Bildetype.Avatar, h)
             Text(
-                "Bildene kopieres inn i appen og blir bare på telefonen.",
+                "Etter at du har valgt et bilde, kan du flytte og zoome for å velge utsnittet. Bildene kopieres inn i appen og blir bare på telefonen.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -214,7 +214,7 @@ fun OppsettScreen(oppsett: Oppsett, h: OppsettHandlinger, modifier: Modifier = M
 @Composable
 private fun Bildevalg(tittel: String, tekst: String, type: Bildetype, h: OppsettHandlinger) {
     val velger = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) h.lagreBilde(type, uri)
+        if (uri != null) h.velgBilde(type, uri)
     }
     Inforad(tittel, tekst) {
         FilledTonalButton(onClick = {

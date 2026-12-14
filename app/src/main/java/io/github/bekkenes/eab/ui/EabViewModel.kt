@@ -24,6 +24,7 @@ import io.github.bekkenes.eab.regelmotor.Periode
 import io.github.bekkenes.eab.regelmotor.Sammendrag
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -88,7 +89,23 @@ class EabViewModel(application: Application) : AndroidViewModel(application) {
         app.planleggVarsler()
     }
     fun settAutoGps(v: Boolean) = viewModelScope.launch { app.oppsett.settAutoGps(v) }
-    fun lagreBilde(type: Bildetype, uri: Uri) = viewModelScope.launch { app.oppsett.lagreBilde(type, uri) }
+    /** Bildet som beskjæres nå, eller `null`. */
+    val beskjaering = MutableStateFlow<Pair<Bildetype, Bitmap>?>(null)
+
+    /** Leser bildet sjåføren valgte og åpner beskjæringen. */
+    fun velgBilde(type: Bildetype, uri: Uri) = viewModelScope.launch {
+        val bilde = app.oppsett.lesForBeskjaering(uri) ?: return@launch
+        beskjaering.value = type to bilde
+    }
+
+    fun lagreBeskaaret(type: Bildetype, bilde: Bitmap) = viewModelScope.launch {
+        beskjaering.value = null
+        app.oppsett.lagreBilde(type, bilde)
+    }
+
+    fun avbrytBeskjaering() {
+        beskjaering.value = null
+    }
     fun fjernBilder() = viewModelScope.launch { app.oppsett.fjernBilder() }
     suspend fun lesBilde(type: Bildetype): Bitmap? = app.oppsett.lesBilde(type)
     fun planleggVarsler() = app.planleggVarsler()

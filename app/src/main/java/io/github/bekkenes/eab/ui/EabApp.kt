@@ -43,6 +43,7 @@ import io.github.bekkenes.eab.R
 import io.github.bekkenes.eab.data.Bildetype
 import io.github.bekkenes.eab.data.Oppsett
 import io.github.bekkenes.eab.gps.GpsTilstand
+import io.github.bekkenes.eab.ui.beskjaer.BeskjaerDialog
 import io.github.bekkenes.eab.ui.screens.Art12Dialog
 import io.github.bekkenes.eab.ui.screens.GpsSporsmalDialog
 import io.github.bekkenes.eab.ui.screens.LoggScreen
@@ -135,7 +136,7 @@ fun EabApp(vm: EabViewModel = viewModel()) {
                         settSjafor = { vm.settSjafor(it) },
                         settForhaandsvarsel = { vm.settForhaandsvarsel(it) },
                         settAutoGps = { vm.settAutoGps(it) },
-                        lagreBilde = { type, uri -> vm.lagreBilde(type, uri) },
+                        velgBilde = { type, uri -> vm.velgBilde(type, uri) },
                         fjernBilder = { vm.fjernBilder() },
                     ),
                     modifier = modifier,
@@ -154,6 +155,22 @@ fun EabApp(vm: EabViewModel = viewModel()) {
                 visArt12 = false
             },
             onAvbryt = { visArt12 = false },
+        )
+    }
+
+    val beskjaering by vm.beskjaering.collectAsStateWithLifecycle()
+    beskjaering?.let { (type, bilde) ->
+        BeskjaerDialog(
+            tittel = when (type) {
+                Bildetype.Banner -> "Tilpass firmabanner"
+                Bildetype.Logo -> "Tilpass firmalogo"
+                Bildetype.Avatar -> "Tilpass profilbilde"
+            },
+            bilde = bilde,
+            forhold = type.forhold,
+            rund = type.rund,
+            onBruk = { vm.lagreBeskaaret(type, it) },
+            onAvbryt = { vm.avbrytBeskjaering() },
         )
     }
 

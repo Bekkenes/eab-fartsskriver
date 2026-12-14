@@ -11,7 +11,9 @@ package io.github.bekkenes.eab.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -28,10 +30,14 @@ import java.io.File
 private val Context.oppsettStore: DataStore<Preferences> by preferencesDataStore(name = "oppsett")
 
 /** Bildene sjåføren kan legge på forsiden. */
-enum class Bildetype(val filnavn: String, val maksPiksler: Int, val png: Boolean) {
-    Banner("banner.jpg", 1600, png = false),
-    Logo("logo.png", 512, png = true), // PNG beholder gjennomsiktig bakgrunn
-    Avatar("avatar.jpg", 512, png = false),
+/**
+ * Bildene sjåføren kan legge på forsiden. [forhold] er bredde/høyde etter beskjæring,
+ * og [rund] betyr at bildet vises i en sirkel.
+ */
+enum class Bildetype(val filnavn: String, val maksPiksler: Int, val png: Boolean, val forhold: Float, val rund: Boolean = false) {
+    Banner("banner.jpg", 1800, png = false, forhold = 3f),
+    Logo("logo.png", 512, png = true, forhold = 1f), // PNG beholder gjennomsiktig bakgrunn
+    Avatar("avatar.jpg", 512, png = false, forhold = 1f, rund = true),
 }
 
 data class Oppsett(
@@ -71,14 +77,36 @@ class OppsettLager(private val context: Context) {
 
     private fun bildefil(type: Bildetype) = File(context.filesDir, type.filnavn)
 
-    /** Kopierer et valgt bilde inn i appens private mappe, nedskalert. */
-    suspend fun lagreBilde(type: Bildetype, uri: Uri) {
+    /**
+     * Leser et valgt bilde for beskjæring. Bildet roteres riktig (EXIF) og skaleres ned
+     * til høyst [MAKS_BESKJAERING] piksler på lengste side.
+     */
+    suspend fun lesForBeskjaering(uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val kilde = ImageDecoder.createSource(context.contentResolver, uri)
+                ImageDecoder.decodeBitmap(kilde) { dekoder, info, _ ->
+                    dekoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    val storst = maxOf(info.size.width, info.size.height)
+                    var skala = 1
+                    while (storst / (skala * 2) >= MAKS_BESKJAERING) skala *= 2
+                    dekoder.setTargetSampleSize(skala)
+                }
+            } else {
+                context.contentResolver.openInputStream(uri)?.use { inn -> dekod(inn.readBytes(), MAKS_BESKJAERING) }
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Lagrer et ferdig beskåret bilde i appens private mappe, nedskalert. */
+    suspend fun lagreBilde(type: Bildetype, bilde: Bitmap) {
         withContext(Dispatchers.IO) {
-            val bitmap = context.contentResolver.openInputStream(uri)?.use { inn ->
-                val bytes = inn.readBytes()
-                dekod(bytes, type.maksPiksler)
-            } ?: return@withContext
-            bildefil(type).outputStream().use { ut -> bitmap.compress(if (type.png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 88, ut) }
+            val skalert = nedskaler(bilde, type.maksPiksler)
+            bildefil(type).outputStream().use { ut ->
+                skalert.compress(if (type.png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 88, ut)
+            }
         }
         okBildeversjon()
     }
@@ -97,6 +125,10 @@ class OppsettLager(private val context: Context) {
         it[N.bildeversjon] = (it[N.bildeversjon] ?: 0L) + 1
     }
 
+    companion object {
+        const val MAKS_BESKJAERING = 2048
+    }
+
     private fun dekod(bytes: ByteArray, maks: Int): Bitmap? {
         val grenser = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, grenser)
@@ -104,6 +136,10 @@ class OppsettLager(private val context: Context) {
         while (grenser.outWidth / (skala * 2) >= maks || grenser.outHeight / (skala * 2) >= maks) skala *= 2
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = skala })
             ?: return null
+        return nedskaler(bmp, maks)
+    }
+
+    private fun nedskaler(bmp: Bitmap, maks: Int): Bitmap {
         val storst = maxOf(bmp.width, bmp.height)
         if (storst <= maks) return bmp
         val f = maks.toFloat() / storst

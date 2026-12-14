@@ -17,6 +17,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -105,99 +106,99 @@ private fun Toppkort(oppsett: Oppsett, bilder: Map<Bildetype, Bitmap?>, onTilpas
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
         colors = androidx.compose.material3.CardDefaults.outlinedCardColors(containerColor = flate),
     ) {
-        Box(Modifier.fillMaxWidth().height(136.dp)) {
-            Box(Modifier.fillMaxWidth().height(96.dp)) {
-                val banner = bilder[Bildetype.Banner]
-                if (banner != null) {
-                    Image(banner.asImageBitmap(), contentDescription = "Firmabanner", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                } else {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(Brush.horizontalGradient(listOf(Color(0xFF1E3A8A), Color(0xFF1E293B), Color(0xFF312E81)))),
-                    )
-                    Canvas(Modifier.fillMaxSize()) {
-                        val steg = 16.dp.toPx()
-                        var y = steg / 2
-                        while (y < size.height) {
-                            var x = steg / 2
-                            while (x < size.width) {
-                                drawCircle(Color(0x4090CAF9), radius = 1.dp.toPx(), center = Offset(x, y))
-                                x += steg
-                            }
-                            y += steg
+        // Banneret har fast forhold 3:1 (samme som beskjæringen), så hele bildet vises på alle skjermer.
+        Box(Modifier.fillMaxWidth().aspectRatio(Bildetype.Banner.forhold)) {
+            val banner = bilder[Bildetype.Banner]
+            if (banner != null) {
+                Image(banner.asImageBitmap(), contentDescription = "Firmabanner", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            } else {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Brush.horizontalGradient(listOf(Color(0xFF1E3A8A), Color(0xFF1E293B), Color(0xFF312E81)))),
+                )
+                Canvas(Modifier.fillMaxSize()) {
+                    val steg = 16.dp.toPx()
+                    var y = steg / 2
+                    while (y < size.height) {
+                        var x = steg / 2
+                        while (x < size.width) {
+                            drawCircle(Color(0x4090CAF9), radius = 1.dp.toPx(), center = Offset(x, y))
+                            x += steg
                         }
-                    }
-                }
-                Surface(
-                    onClick = onTilpass,
-                    shape = RoundedCornerShape(50),
-                    color = Color.Black.copy(alpha = 0.45f),
-                    contentColor = Color.White,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
-                ) {
-                    Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Tilpass", style = MaterialTheme.typography.labelSmall)
+                        y += steg
                     }
                 }
             }
-            Row(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
-                    .height(56.dp),
-                verticalAlignment = Alignment.Bottom,
+            Surface(
+                onClick = onTilpass,
+                shape = RoundedCornerShape(50),
+                color = Color.Black.copy(alpha = 0.45f),
+                contentColor = Color.White,
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
             ) {
-                Box(
-                    Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .border(2.dp, flate, RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val logo = bilder[Bildetype.Logo]
-                    if (logo != null) {
-                        Image(logo.asImageBitmap(), contentDescription = "Firmalogo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    } else {
-                        Icon(AktivitetType.KJORING.ikon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
-                    }
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Tilpass", style = MaterialTheme.typography.labelSmall)
                 }
-                Column(Modifier.weight(1f).padding(start = 12.dp, bottom = 2.dp)) {
-                    Text(
-                        oppsett.firma.ifBlank { "Mitt transportfirma" },
-                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        "Sjåfør: " + oppsett.sjafor.ifBlank { "ikke satt" },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+            }
+        }
+        // Logo og profilbilde stikker litt opp i banneret; navnene står under bildet.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Box(
+                Modifier
+                    .offset(y = (-24).dp)
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .border(2.dp, flate, RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                val logo = bilder[Bildetype.Logo]
+                if (logo != null) {
+                    Image(logo.asImageBitmap(), contentDescription = "Firmalogo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                } else {
+                    Icon(AktivitetType.KJORING.ikon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
                 }
-                Box(
-                    Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                        .border(2.dp, flate, CircleShape)
-                        .clickable(onClickLabel = "Endre profilbilde", role = Role.Button, onClick = onTilpass),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val avatar = bilder[Bildetype.Avatar]
-                    if (avatar != null) {
-                        Image(avatar.asImageBitmap(), contentDescription = "Profilbilde", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    } else {
-                        Text(
-                            initialer(oppsett.sjafor),
-                            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
+            }
+            Column(Modifier.weight(1f).padding(start = 12.dp, top = 8.dp)) {
+                Text(
+                    oppsett.firma.ifBlank { "Mitt transportfirma" },
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "Sjåfør: " + oppsett.sjafor.ifBlank { "ikke satt" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(
+                Modifier
+                    .offset(y = (-22).dp)
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .border(2.dp, flate, CircleShape)
+                    .clickable(onClickLabel = "Endre profilbilde", role = Role.Button, onClick = onTilpass),
+                contentAlignment = Alignment.Center,
+            ) {
+                val avatar = bilder[Bildetype.Avatar]
+                if (avatar != null) {
+                    Image(avatar.asImageBitmap(), contentDescription = "Profilbilde", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                } else {
+                    Text(
+                        initialer(oppsett.sjafor),
+                        style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
                 }
             }
         }

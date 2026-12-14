@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -140,10 +141,17 @@ fun FaneSide(
     undertittel: String? = null,
     innhold: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
+    // På brede skjermer (nettbrett, innerskjermen på Fold) holdes innholdet i en lesbar bredde midt på.
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState()),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+    Column(
+        modifier = Modifier
+            .widthIn(max = 720.dp)
+            .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -157,6 +165,7 @@ fun FaneSide(
         }
         innhold()
         Spacer(Modifier.height(8.dp))
+    }
     }
 }
 
