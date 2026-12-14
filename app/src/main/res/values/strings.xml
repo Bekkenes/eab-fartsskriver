@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EAB Fartsskriver</string>
+    <string name="app_full_name">EAB – Fartsskriver og hviletid</string>
+    <string name="tab_oversikt">Oversikt</string>
+    <string name="tab_logg">Logg</string>
+    <string name="tab_regler">Regler</string>
+    <string name="tab_oppsett">Oppsett</string>
+    <string name="mode_kjoring">Kjøring</string>
+    <string name="mode_arbeid">Arbeid</string>
+    <string name="mode_disponibel">Disponibel</string>
+    <string name="mode_pause">Pause / hvile</string>
+</resources>
