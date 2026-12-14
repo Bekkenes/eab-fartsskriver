@@ -18,19 +18,34 @@ Prosjektet er i tidlig fase.
 
 | Steg | Innhold | Status |
 |---|---|---|
-| 1 | Rammeverk: Android-prosjekt, tema, fire faner, CI | Pågår |
-| 2 | Regelmotor for EU 561/2006 og FATS, med tester | Planlagt |
-| 3 | Appen etter designprototypen (Oversikt, Logg, Regler, Oppsett) | Planlagt |
+| 1 | Rammeverk: Android-prosjekt, tema, fire faner, CI | Ferdig |
+| 2 | Regelmotor for EU 561/2006 og FATS, med tester | Ferdig |
+| 3 | Appen etter designprototypen (Oversikt, Logg, Regler, Oppsett) | Pågår |
 | 4 | Testing og publisering | Planlagt |
 
-I første versjon registrerer sjåføren aktivitet manuelt med knappene **Kjøring**, **Arbeid**, **Disponibel** og **Pause / hvile**. Appen leser ikke sjåførkortet.
+Sjåføren registrerer aktivitet med knappene **Kjøring**, **Arbeid**, **Disponibel** og **Pause / hvile**. Appen leser ikke sjåførkortet.
+
+Valgfritt kan **Automatisk med GPS** slås på under Oppsett. Da bytter appen til Kjøring når bilen har kjørt over ca. 10 km/t en liten stund, og når bilen har stått stille i 3 minutter spør den om du jobber eller har pause (svaret gjelder fra da bilen stoppet). Appen gjetter ikke. Knappene overstyrer alltid: velger du pause eller hvile mens bilen er i fart, for eksempel på ferge, bytter appen ikke tilbake før bilen har stått stille. Bare farten brukes; posisjonen lagres ikke og forlater aldri telefonen.
 
 ## Faner
 
-- **Oversikt** – fartsskrivermodus, nedtelling til pause, kjøre- og arbeidstid og eventuelle brudd.
-- **Logg** – tidslinje for siste 24 timer og historikk for 28 dager.
-- **Regler** – søkbar oversikt over regelverket.
-- **Oppsett** – firma, sjåfør, bilder og varsler.
+- **Oversikt** – aktivitetsknapper, nedtelling til neste påkrevde pause (4t 30m kjøring eller 6t arbeid), kjøretid, arbeidstid (FATS), pauser og hvile, og brudd siste 28 dager med artikkel 12-merknad.
+- **Logg** – tidslinje 00–24 for valgt dag, hendelser (kan justeres eller slettes) og historikk for 28 dager.
+- **Regler** – søkbar oversikt over regelverket og hvilken regelversjon appen bruker.
+- **Oppsett** – firma, sjåfør, bilder, forhåndsvarsel 30 og 15 min før grensene, og Automatisk med GPS.
+
+## Tillatelser
+
+| Tillatelse | Hvorfor |
+|---|---|
+| Varsler | Forhåndsvarsel før pause, og spørsmål ved stopp når GPS-automatikk er på |
+| Alarmer og påminnelser | Så varslene kommer på minuttet (valgfritt) |
+| Posisjon (kun når GPS-automatikk er på) | For å lese farten. Lagres ikke |
+| Forgrunnstjeneste | Holder GPS-automatikken i gang mens skjermen er av |
+
+Appen har **ikke** tilgang til internett.
+
+Data lagres i appens private mappe: aktivitetene i `aktiviteter.json`, innstillingene med DataStore og bildene som filer. Sikkerhetskopiering er slått av.
 
 ## Bygge selv
 
