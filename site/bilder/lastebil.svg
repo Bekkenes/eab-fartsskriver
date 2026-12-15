@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img" aria-labelledby="t">
+  <title id="t">Lastebil med semitrailer på vei gjennom fjellandskap</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1565c0"/>
+      <stop offset="1" stop-color="#5b9be0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="340" rx="28" fill="url(#sky)"/>
+  <circle cx="640" cy="80" r="34" fill="#ffe7a3"/>
+  <!-- fjell -->
+  <path d="M0 230 L120 120 L200 190 L300 90 L420 210 L520 130 L640 220 L720 150 L800 200 L800 340 L0 340Z" fill="#0d3c78"/>
+  <path d="M300 90 L330 118 L312 116 L300 130 L288 118 L272 116Z M120 120 L142 140 L128 138 L120 148 L110 140 L100 140Z M520 130 L545 152 L530 150 L520 160 L508 152 L496 152Z" fill="#e8f1fb"/>
+  <path d="M0 260 L90 200 L180 240 L280 180 L380 245 L470 195 L580 250 L690 205 L800 245 L800 340 L0 340Z" fill="#0a2f5e"/>
+  <!-- vei -->
+  <rect y="268" width="800" height="72" fill="#1f2937"/>
+  <rect y="268" width="800" height="4" fill="#374151"/>
+  <g fill="#f8fafc">
+    <rect x="20" y="302" width="50" height="5" rx="2"/><rect x="120" y="302" width="50" height="5" rx="2"/>
+    <rect x="220" y="302" width="50" height="5" rx="2"/><rect x="320" y="302" width="50" height="5" rx="2"/>
+    <rect x="420" y="302" width="50" height="5" rx="2"/><rect x="520" y="302" width="50" height="5" rx="2"/>
+    <rect x="620" y="302" width="50" height="5" rx="2"/><rect x="720" y="302" width="50" height="5" rx="2"/>
+  </g>
+  <!-- lastebil -->
+  <g transform="translate(150 150)">
+    <!-- trailer -->
+    <rect x="0" y="0" width="330" height="112" rx="8" fill="#f8fafc"/>
+    <rect x="0" y="96" width="330" height="16" rx="4" fill="#cbd5e1"/>
+    <g transform="translate(24 24)">
+      <circle cx="32" cy="32" r="28" fill="none" stroke="#1565c0" stroke-width="7"/>
+      <path d="M32 32 L48 18" stroke="#1565c0" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="5" fill="#1565c0"/>
+    </g>
+    <text x="104" y="70" font-family="system-ui, sans-serif" font-size="40" font-weight="800" fill="#1565c0">EAB</text>
+    <!-- kobling -->
+    <rect x="330" y="98" width="30" height="10" fill="#334155"/>
+    <!-- førerhus -->
+    <path d="M352 22 h70 q14 0 20 12 l26 50 q4 8 4 18 v18 h-120z" fill="#10b981"/>
+    <path d="M384 34 h36 q8 0 11 7 l18 36 h-65z" fill="#0f172a" opacity=".85"/>
+    <rect x="352" y="104" width="124" height="16" rx="4" fill="#0f172a"/>
+    <rect x="462" y="96" width="14" height="8" rx="2" fill="#ffe7a3"/>
+    <!-- hjul -->
+    <g fill="#0f172a">
+      <circle cx="52" cy="124" r="20"/><circle cx="98" cy="124" r="20"/><circle cx="144" cy="124" r="20"/>
+      <circle cx="372" cy="124" r="20"/><circle cx="440" cy="124" r="20"/>
+    </g>
+    <g fill="#94a3b8">
+      <circle cx="52" cy="124" r="8"/><circle cx="98" cy="124" r="8"/><circle cx="144" cy="124" r="8"/>
+      <circle cx="372" cy="124" r="8"/><circle cx="440" cy="124" r="8"/>
+    </g>
+  </g>
+</svg>
