@@ -48,7 +48,7 @@ Kotlin, Jetpack Compose og Material 3. Se [docs/arkitektur-regelmotor.md](docs/a
 
 ## Nettside
 
-Nettsiden [eabapp.no](https://eabapp.no) ligger i `site/`. Se [docs/nettside.md](docs/nettside.md) for oppsett med Cloudflare Pages.
+Nettsiden [eabapp.no](https://eabapp.no) ligger i `site/`. Se [docs/nettside.md](docs/nettside.md) for oppsett med Cloudflare.
 
 ## Lisens
 
