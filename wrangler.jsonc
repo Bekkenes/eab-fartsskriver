@@ -1,0 +1,11 @@
+// Cloudflare Worker som serverer nettsiden eabapp.no fra site/.
+// Deploy: npx wrangler deploy
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "eab-fartsskriver",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}
