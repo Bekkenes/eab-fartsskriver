@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EAB – Fartsskriver og hviletid</title>
+  <meta name="description" content="Gratis Android-app med åpen kildekode som hjelper lastebilsjåfører å holde oversikt over kjøre-, hvile- og arbeidstid etter EU 561/2006 og FATS.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preload" href="/fonter/plus-jakarta-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:title" content="EAB – Fartsskriver og hviletid">
+  <meta property="og:description" content="Gratis app for lastebilsjåfører: kjøre-, hvile- og arbeidstid. Ingen reklame, ingen sporing.">
+  <meta property="og:url" content="https://eabapp.no/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://eabapp.no/bilder/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#161c2e">
+  <link rel="canonical" href="https://eabapp.no/">
+</head>
+<body>
+  <a class="skip" href="#innhold">Hopp til innhold</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/favicon.svg" alt=""> EAB – Fartsskriver og hviletid</a>
+      <nav>
+        <a href="#last-ned">Last ned</a>
+        <a href="/personvern/">Personvern</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="innhold">
+    <div class="hero">
+      <p class="eyebrow">Gratis og åpen kildekode</p>
+      <h1>Hold styr på kjøre- og hviletiden</h1>
+      <p class="lead">En gratis Android-app for lastebilsjåfører. Den viser hvor lenge du kan kjøre før neste pause, og varsler før du bryter reglene i EU 561/2006 og arbeidstidsforskriften for sjåfører (FATS).</p>
+      <ul class="modes" aria-label="Aktiviteter">
+        <li style="--c: var(--kjoring)">Kjøring</li>
+        <li style="--c: var(--arbeid)">Arbeid</li>
+        <li style="--c: var(--disponibel)">Disponibel</li>
+        <li style="--c: var(--hvile)">Pause / hvile</li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="#last-ned">Last ned appen</a>
+        <a class="btn secondary" href="https://github.com/Bekkenes/eab-fartsskriver">Se kildekoden</a>
+      </div>
+      <img class="hero-art" fetchpriority="high" src="/bilder/banner.webp" srcset="/bilder/banner-900.webp 900w, /bilder/banner.webp 1800w" sizes="(min-width: 84rem) 84rem, 100vw" width="1800" height="600" alt="Tegning av en hvit lastebil med EAB-trailer på vei langs en fjord i skumringen">
+    </div>
+
+    <section>
+      <h2>Slik ser den ut</h2>
+      <div class="shots">
+        <figure><div class="phone"><img src="/bilder/oversikt.webp" width="624" height="706" loading="lazy" alt="Skjermbilde av Oversikt: knapper for Kjøring, Arbeid, Disponibel og Pause, nedtelling 04:30 til neste pause og daglig, ukentlig og 2-ukers kjøretid"></div><figcaption>Oversikt</figcaption></figure>
+        <figure><div class="phone"><img src="/bilder/logg.webp" width="624" height="706" loading="lazy" alt="Skjermbilde av Logg: tidslinje for dagen og historikk for 28 dager"></div><figcaption>Logg</figcaption></figure>
+        <figure><div class="phone"><img src="/bilder/regler.webp" width="624" height="706" loading="lazy" alt="Skjermbilde av Regler: søkefelt og regler for kjøretid, pauser, døgnhvile og ukehvile"></div><figcaption>Regler</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hva appen gjør</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Oversikt</h3>
+          <p>Nedtelling til neste pause, kjøretid i dag og denne uken, og eventuelle brudd.</p>
+        </div>
+        <div class="card">
+          <h3>Logg</h3>
+          <p>Tidslinje for siste døgn og historikk for 28 dager.</p>
+        </div>
+        <div class="card">
+          <h3>Regler</h3>
+          <p>Søkbar oversikt over kjøre- og hviletidsreglene og FATS.</p>
+        </div>
+        <div class="card">
+          <h3>Varsler og GPS</h3>
+          <p>Varsel før pausen. Kan også bytte til kjøring automatisk med GPS, hvis du slår det på.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ingen reklame, ingen sporing</h2>
+      <ul class="plain">
+        <li>Alt du registrerer lagres bare på telefonen din.</li>
+        <li>Ingen konto, ingen reklame og ingen analyseverktøy.</li>
+        <li>Posisjonen brukes bare i appen og sendes aldri noe sted.</li>
+      </ul>
+      <p>Les hele <a href="/personvern/">personvernerklæringen</a>.</p>
+    </section>
+
+    <section id="last-ned">
+      <h2>Last ned</h2>
+      <p>Appen er under utvikling. Den nyeste testversjonen kan lastes ned direkte som APK-fil fra GitHub og installeres på Android 8.0 eller nyere.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/Bekkenes/eab-fartsskriver/releases/download/utvikling/eab-fartsskriver.apk">Last ned APK</a>
+        <a class="btn secondary" href="https://github.com/Bekkenes/eab-fartsskriver/releases">Alle versjoner</a>
+      </div>
+      <p>Testversjonen bygges på nytt hver gang appen endres. Dato og versjon står under «Alle versjoner».</p>
+      <p>Telefonen spør om du vil tillate installasjon fra nettleseren. Det må du godta for å installere appen.</p>
+      <p>Appen kommer også på <strong>F-Droid</strong> og senere på <strong>Google Play</strong>.</p>
+    </section>
+
+    <section>
+      <div class="note">
+        <strong>Viktig:</strong> Appen er et hjelpemiddel. Den erstatter ikke fartsskriveren i bilen, og det er alltid fartsskriveren og regelverket som gjelder.
+      </div>
+    </section>
+
+    <section>
+      <h2>Åpen kildekode</h2>
+      <p>Appen er fri programvare under <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License versjon 3</a>. Hvem som helst kan lese, endre og dele koden. Feil og ønsker kan meldes på <a href="https://github.com/Bekkenes/eab-fartsskriver/issues">GitHub</a>.</p>
+    </section>
+
+    <section>
+      <h2>Om navnet</h2>
+      <p>EAB er initialene til Evald Atle Bekkenes, som jobbet mange år i transportbransjen, fra Norske Godslinjer til Bring. Appen er laget til minne om ham.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Thomas Bekkenes og bidragsytere · <a href="/personvern/">Personvern</a> · <a href="https://github.com/Bekkenes/eab-fartsskriver">Kildekode</a></p>
+      <p>Nettsiden bruker ingen informasjonskapsler (cookies) og ingen sporing.</p>
+    </div>
+  </footer>
+</body>
+</html>

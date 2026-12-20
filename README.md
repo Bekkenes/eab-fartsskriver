@@ -61,6 +61,10 @@ APK-en havner i `app/build/outputs/apk/debug/`. Hver push og pull request bygges
 
 Kotlin, Jetpack Compose og Material 3. Se [docs/arkitektur-regelmotor.md](docs/arkitektur-regelmotor.md) for planlagt arkitektur for regelmotoren.
 
+## Nettside
+
+Nettsiden [eabapp.no](https://eabapp.no) ligger i `site/`. Se [docs/nettside.md](docs/nettside.md) for oppsett med Cloudflare.
+
 ## Lisens
 
 Copyright © 2026 Thomas Bekkenes og bidragsytere.
