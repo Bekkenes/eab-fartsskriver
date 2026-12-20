@@ -36,10 +36,12 @@ import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material.icons.outlined.Weekend
 import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -80,14 +82,16 @@ fun OversiktScreen(
     oppsett: Oppsett,
     bilder: Map<Bildetype, Bitmap?>,
     onVelg: (AktivitetType) -> Unit,
+    onStartFri: () -> Unit,
     onTilpass: () -> Unit,
     onArt12: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     FaneSide(modifier) {
         Toppkort(oppsett, bilder, onTilpass)
-        Modusvelger(data?.pagaaende?.type, onVelg)
+        Modusvelger(data?.pagaaende?.type, data?.pagaaende?.fri == true, onVelg)
         if (data == null) return@FaneSide
+        if (data.pagaaende?.fri != true) FriKnapp(onStartFri)
         Hovedkort(data)
         KjoretidKort(data)
         ArbeidstidKort(data)
@@ -211,7 +215,7 @@ private fun initialer(navn: String): String =
 // ---------- 2. Aktivitetsknapper ----------
 
 @Composable
-private fun Modusvelger(aktiv: AktivitetType?, onVelg: (AktivitetType) -> Unit) {
+private fun Modusvelger(aktiv: AktivitetType?, fri: Boolean, onVelg: (AktivitetType) -> Unit) {
     val gpsAktiv by GpsTilstand.aktiv.collectAsState()
     val fart by GpsTilstand.fart.collectAsState()
     Column {
@@ -236,7 +240,7 @@ private fun Modusvelger(aktiv: AktivitetType?, onVelg: (AktivitetType) -> Unit) 
                 Box(Modifier.size(8.dp).clip(CircleShape).background(aktiv.farge))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "${aktiv.kortnavn} aktiv",
+                    (if (fri) "Ukehvile / fri" else aktiv.kortnavn) + " aktiv",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = aktiv.farge,
@@ -272,6 +276,21 @@ private fun Modusvelger(aktiv: AktivitetType?, onVelg: (AktivitetType) -> Unit) 
     }
 }
 
+// ---------- 2b. Ukehvile / fri ----------
+
+@Composable
+private fun FriKnapp(onStartFri: () -> Unit) {
+    OutlinedButton(
+        onClick = onStartFri,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+    ) {
+        Icon(Icons.Outlined.Weekend, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text("Start ukehvile / fri", fontWeight = FontWeight.SemiBold)
+    }
+}
+
 // ---------- 3. Nedtelling til neste pause ----------
 
 @Composable
@@ -299,6 +318,41 @@ private fun Hovedkort(data: Skjermdata) {
             hoyreEtikett = "Ingen aktivitet"
             hoyreVerdi = "–"
             bunntekst = "Trykk på en aktivitet over for å starte registreringen."
+        }
+        aktiv == AktivitetType.HVILE && s.ukehvile.pagaende != null &&
+            (data.pagaaende!!.fri || s.ukehvile.pagaende!!.blokk.hvile >= Duration.ofHours(24)) -> {
+            val p = s.ukehvile.pagaende!!
+            val hvilt = p.blokk.hvile
+            val naa = data.naa
+            merkelapp = if (data.pagaaende!!.fri) "Ukehvile / fri pågår" else "Lang hvile pågår"
+            stort = hvilt.nedtelling()
+            etterStort = "hvilt"
+            val neste = listOfNotNull(
+                p.godkjentRedusert?.let { it to "Redusert (24t)" },
+                p.godkjentNormal to "Normal (45t)",
+                p.godkjentMedKompensasjon?.let { it to "Med kompensasjon" },
+            ).firstOrNull { it.first.isAfter(naa) }
+            if (neste != null) {
+                hoyreEtikett = "${neste.second} kl."
+                hoyreVerdi = neste.first.klokke(sone)
+                val igjen = Duration.between(naa, neste.first)
+                bunnBrikke = "${igjen.tekst()} igjen"
+            } else {
+                hoyreEtikett = "Ukehvilen er"
+                hoyreVerdi = "godkjent"
+            }
+            bunntekst = buildString {
+                if (p.godkjentRedusert == null) {
+                    append("Forrige ukehvile var redusert, så denne må være normal: minst 45t, ferdig ${p.godkjentNormal.tidspunkt(naa, sone)}.")
+                } else {
+                    append("Redusert 24t: ${p.godkjentRedusert!!.tidspunkt(naa, sone)}. Normal 45t: ${p.godkjentNormal.tidspunkt(naa, sone)}.")
+                    append(" Tar du redusert nå, må neste ukehvile være normal.")
+                }
+                p.godkjentMedKompensasjon?.let {
+                    append(" Med kompensasjon (${p.kompensasjon.tekst()}): ${it.tidspunkt(naa, sone)}.")
+                }
+                if (p.blokk.start.isBefore(data.pagaaende!!.start)) append(" Regnet fra ${p.blokk.start.tidspunkt(naa, sone)}.")
+            }
         }
         aktiv == AktivitetType.HVILE -> {
             val start = data.pagaaende!!.start
@@ -491,12 +545,28 @@ private fun HvileKort(data: Skjermdata) {
                 )
             }
         }
+        uke.sisteNormal?.let { n ->
+            val dager = Duration.between(n.blokk.slutt, data.naa).toDays()
+            Inforad(
+                "Siste normale ukehvile (45t)",
+                "Sluttet ${n.blokk.slutt.tidspunkt(data.naa, sone)} • " + when (dager) {
+                    0L -> "i dag"
+                    1L -> "for 1 dag siden"
+                    else -> "for $dager dager siden"
+                },
+            )
+        }
         uke.apneKompensasjoner.forEach { k ->
             Inforad(
                 "Kompensasjon for redusert ukehvile",
                 "${k.timer.tekst()} må tas samlet innen ${k.frist.tidspunkt(data.naa, sone)}",
             )
         }
+        Text(
+            "I to påfølgende uker må minst én ukehvile være normal (45t). Normal ukehvile skal ikke tas i bilen.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

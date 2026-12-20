@@ -192,14 +192,96 @@ class UkehvileRegelTest {
         assertEquals(Status.BRUDD, s.ukehvile.status)
     }
 
+    /**
+     * To hele uker (7.–13. og 14.–20. desember) med ukehvile [forste] og [andre], så mandag 21. desember.
+     * Hver uke: fem arbeidsdøgn fra mandag 06:00 med to timers forskyvning, så ukehvilen.
+     */
+    private fun toUker(forste: java.time.Duration, andre: java.time.Duration): Testlogg {
+        val l = Testlogg(oslo(2026, 12, 7, 0)).hvil(t(6))
+        repeat(5) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(forste) // lørdag 12. kl. 15:45
+        repeat(5) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(andre)
+        l.kjorMedPauser(t(9)).hvil(t(11))
+        return l
+    }
+
     @Test
-    fun `to reduserte ukehviler på rad er brudd`() {
-        val l = Testlogg(MANDAG_0600.minus(t(24))).hvil(t(24))
-        repeat(4) { l.dag() }
-        l.kjorMedPauser(t(9)).hvil(t(30)).kjor(t(1))
+    fun `to reduserte ukehviler i to påfølgende uker er brudd`() {
+        val l = toUker(t(30), t(30))
+        assertTrue(l.tid.isAfter(oslo(2026, 12, 21)))
         val b = l.vurder().brudd("EU561-art8-6").single()
         assertEquals(Alvorlighet.VSI, b.alvorlighet) // 30t < 36t
         assertEquals(t(15), b.avvik)
+        assertEquals(oslo(2026, 12, 7), b.fra)
+        assertEquals(oslo(2026, 12, 21), b.til)
+        assertTrue(b.beskrivelse.startsWith("Uke 50 og 51"))
+    }
+
+    @Test
+    fun `redusert og normal ukehvile i to påfølgende uker er lov`() {
+        assertTrue(toUker(t(30), t(45)).vurder().ukehvile.brudd.none { it.regelId == "EU561-art8-6" })
+        assertTrue(toUker(t(45), t(24)).vurder().ukehvile.brudd.none { it.regelId == "EU561-art8-6" })
+    }
+
+    @Test
+    fun `to-ukersregelen vurderes ikke før begge ukene er slutt`() {
+        val l = Testlogg(oslo(2026, 12, 7, 0)).hvil(t(6))
+        repeat(5) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(30))
+        repeat(5) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(26)) // søndag 20. desember, uken er ikke slutt
+        val s = l.vurder()
+        assertTrue(l.tid.isBefore(oslo(2026, 12, 21)))
+        assertTrue(s.ukehvile.brudd.none { it.regelId == "EU561-art8-6" })
+    }
+
+    @Test
+    fun `uke uten data før loggen startet vurderes ikke`() {
+        // Loggen starter søndag 6. desember: uke 49 er ukjent, og uke 50 + 51 har en normal ukehvile.
+        val l = Testlogg(MANDAG_0600.minus(t(24))).hvil(t(24))
+        repeat(4) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(30))
+        repeat(5) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(48)).kjor(t(1))
+        assertTrue(l.vurder().ukehvile.brudd.none { it.regelId == "EU561-art8-6" })
+    }
+
+    @Test
+    fun `en hel uke fri teller ikke som brudd`() {
+        val l = Testlogg(oslo(2026, 12, 7, 0)).hvil(t(6))
+        repeat(5) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(30)) // redusert i uke 50
+        repeat(4) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(24 * 12)) // fri fra torsdag 17. desember, hele uke 52
+        repeat(5) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(30))
+        repeat(5) { l.dag() }
+        val s = l.vurder()
+        assertTrue(s.ukehvile.brudd.toString(), s.ukehvile.brudd.none { it.regelId == "EU561-art8-6" })
+    }
+
+    @Test
+    fun `pågående ukehvile etter redusert må vare 45t pluss kompensasjon`() {
+        val l = uke().hvil(t(24)).arbeid(t(1))
+        repeat(4) { l.dag() }
+        l.kjorMedPauser(t(9)).hvil(t(2))
+        val start = l.tid.minus(t(2))
+        val p = l.vurder().ukehvile.pagaende!!
+        assertEquals(t(45), p.minstekrav)
+        assertNull(p.godkjentRedusert)
+        assertEquals(start.plus(t(45)), p.godkjentNormal)
+        assertEquals(t(21), p.kompensasjon)
+        assertEquals(start.plus(t(66)), p.godkjentMedKompensasjon)
+    }
+
+    @Test
+    fun `pågående hvile etter normal ukehvile kan være redusert`() {
+        val l = uke().hvil(t(3))
+        val p = l.vurder().ukehvile.pagaende!!
+        assertEquals(t(24), p.minstekrav)
+        assertEquals(l.tid.minus(t(3)).plus(t(24)), p.godkjentRedusert)
+        assertNull(p.godkjentMedKompensasjon)
     }
 
     @Test
