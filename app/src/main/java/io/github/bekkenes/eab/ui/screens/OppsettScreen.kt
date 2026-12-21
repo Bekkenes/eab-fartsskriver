@@ -8,6 +8,16 @@
  */
 package io.github.bekkenes.eab.ui.screens
 
+import io.github.bekkenes.eab.R
+import androidx.compose.ui.res.stringResource
+import android.app.Activity
+import io.github.bekkenes.eab.sprak.Sprak
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.padding
+import io.github.bekkenes.eab.ui.theme.Disponibel
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -72,24 +82,24 @@ fun OppsettScreen(
     ekstra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
-    FaneSide(modifier, "Oppsett og profil", "Tilpass forsiden, varsler og automatikk") {
+    FaneSide(modifier, stringResource(R.string.oppsett_tittel), stringResource(R.string.oppsett_undertittel)) {
         // Firma og sjåfør
         Kort {
-            KortTopp("Firma og sjåfør", Icons.Outlined.Person, Kjoring)
+            KortTopp(stringResource(R.string.firma_sjafor), Icons.Outlined.Person, Kjoring)
             // Lokal tekst, slik at markøren ikke hopper mens lagringen skjer i bakgrunnen.
             var firma by remember { mutableStateOf(oppsett.firma) }
             var sjafor by remember { mutableStateOf(oppsett.sjafor) }
             OutlinedTextField(
                 value = firma,
                 onValueChange = { firma = it; h.settFirma(it) },
-                label = { Text("Firmanavn") },
+                label = { Text(stringResource(R.string.firmanavn)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = sjafor,
                 onValueChange = { sjafor = it; h.settSjafor(it) },
-                label = { Text("Sjåførens navn") },
+                label = { Text(stringResource(R.string.sjafornavn)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -97,14 +107,14 @@ fun OppsettScreen(
 
         // Bilder
         Kort {
-            KortTopp("Bilder på forsiden", Icons.Outlined.Image, Kjoring) {
-                TextButton(onClick = h.fjernBilder) { Text("Tilbakestill") }
+            KortTopp(stringResource(R.string.bilder_forsiden), Icons.Outlined.Image, Kjoring) {
+                TextButton(onClick = h.fjernBilder) { Text(stringResource(R.string.tilbakestill)) }
             }
-            Bildevalg("Firmabanner", "Bakgrunn øverst på forsiden", Bildetype.Banner, h)
-            Bildevalg("Firmalogo", "Kvadratisk ikon til venstre", Bildetype.Logo, h)
-            Bildevalg("Profilbilde", "Rundt bilde til høyre", Bildetype.Avatar, h)
+            Bildevalg(stringResource(R.string.firmabanner), stringResource(R.string.firmabanner_tekst), Bildetype.Banner, h)
+            Bildevalg(stringResource(R.string.firmalogo), stringResource(R.string.firmalogo_tekst), Bildetype.Logo, h)
+            Bildevalg(stringResource(R.string.profilbilde), stringResource(R.string.profilbilde_tekst), Bildetype.Avatar, h)
             Text(
-                "Etter at du har valgt et bilde, kan du flytte og zoome for å velge utsnittet. Bildene kopieres inn i appen og blir bare på telefonen.",
+                stringResource(R.string.bilder_info),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -112,15 +122,15 @@ fun OppsettScreen(
 
         // Varsler
         Kort {
-            KortTopp("Varsler", Icons.Outlined.Notifications, Hvile)
+            KortTopp(stringResource(R.string.varsler), Icons.Outlined.Notifications, Hvile)
             var harVarseltillatelse by remember { mutableStateOf(Varsler.harTillatelse(context)) }
             val varselTillatelse = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
                 harVarseltillatelse = ok
                 h.settForhaandsvarsel(ok)
             }
             Bryter(
-                "Forhåndsvarsel før pause",
-                "Varsler 30 og 15 min før 4t 30m kjøring og 6t arbeid",
+                stringResource(R.string.forhandsvarsel),
+                stringResource(R.string.forhandsvarsel_tekst),
                 oppsett.forhaandsvarsel && harVarseltillatelse,
             ) { paa ->
                 if (paa && !Varsler.harTillatelse(context) && Build.VERSION.SDK_INT >= 33) {
@@ -130,34 +140,34 @@ fun OppsettScreen(
                 }
             }
             if (oppsett.forhaandsvarsel && !Varsler.kanVarslePresist(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                Inforad("Varslene kan komme noen minutter for sent", "Gi appen lov til å bruke alarmer og påminnelser for presise varsler.") {
+                Inforad(stringResource(R.string.presis_tittel), stringResource(R.string.presis_tekst)) {
                     TextButton(onClick = {
                         context.startActivity(
                             Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)),
                         )
-                    }) { Text("Tillat") }
+                    }) { Text(stringResource(R.string.tillat)) }
                 }
             }
         }
 
         // Automatisk med GPS
         Kort {
-            KortTopp("Automatisk med GPS", Icons.Outlined.LocationOn, Kjoring)
+            KortTopp(stringResource(R.string.auto_gps), Icons.Outlined.LocationOn, Kjoring)
             val gpsAktiv by GpsTilstand.aktiv.collectAsState()
-            var melding by remember { mutableStateOf<String?>(null) }
+            var melding by remember { mutableStateOf<Int?>(null) }
             val gpsTillatelse = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { svar ->
                 val posisjon = svar[Manifest.permission.ACCESS_FINE_LOCATION] == true
                 if (posisjon) {
                     melding = null
                     h.settAutoGps(true)
                 } else {
-                    melding = "Appen trenger nøyaktig posisjon for å se farten. Du kan gi tillatelse i innstillingene for appen."
+                    melding = R.string.gps_trenger_posisjon
                     h.settAutoGps(false)
                 }
             }
             Bryter(
-                "Registrer kjøring automatisk",
-                "Bytter til Kjøring over ca. 10 km/t. Etter noen minutter stille spør appen om du jobber eller har pause.",
+                stringResource(R.string.registrer_auto),
+                stringResource(R.string.registrer_auto_tekst),
                 oppsett.autoGps,
             ) { paa ->
                 if (paa && !GpsTilstand.harTillatelse(context)) {
@@ -172,48 +182,48 @@ fun OppsettScreen(
                 }
             }
             Text(
-                "Knappene på forsiden overstyrer alltid. Velger du pause eller hvile mens bilen er i fart, for eksempel på ferge, " +
-                    "bytter appen ikke tilbake før bilen har stått stille. Bare farten brukes. Posisjonen lagres ikke og forlater aldri telefonen.",
+                stringResource(R.string.gps_info),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (oppsett.autoGps) {
                 Text(
-                    if (gpsAktiv) "Status: følger farten" else "Status: starter …",
+                    stringResource(if (gpsAktiv) R.string.gps_status_folger else R.string.gps_status_starter),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = if (gpsAktiv) Hvile else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            melding?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = BruddFarge) }
+            melding?.let { Text(stringResource(it), style = MaterialTheme.typography.labelMedium, color = BruddFarge) }
         }
+
+        Sprakkort()
 
         ekstra()
 
         // Om appen
         Kort {
-            KortTopp("Om appen", Icons.Outlined.Favorite, Hvile)
+            KortTopp(stringResource(R.string.om_appen), Icons.Outlined.Favorite, Hvile)
             val versjon = try {
                 context.packageManager.getPackageInfo(context.packageName, 0).versionName
             } catch (e: Exception) {
                 null
             }
             Text(
-                "EAB – Fartsskriver og hviletid" + (versjon?.let { ", versjon $it" } ?: ""),
+                versjon?.let { stringResource(R.string.app_versjon, stringResource(R.string.app_full_name), it) }
+                    ?: stringResource(R.string.app_full_name),
                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "100 % gratis og åpen kildekode (GPLv3). Ingen reklame, ingen sporing og ingen konto. Alle data lagres bare på telefonen. " +
-                    "Kildekoden ligger på github.com/Bekkenes/eab-fartsskriver.",
+                stringResource(R.string.om_gratis),
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                "EAB er initialene til Evald Atle Bekkenes, som jobbet mange år i transportbransjen, fra Norske Godslinjer til Bring. " +
-                    "Appen er laget til minne om ham.",
+                stringResource(R.string.om_minne),
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                "Regelverk ${Regelverk.VERSJON}. Appen er et hjelpemiddel og erstatter ikke fartsskriveren i bilen.",
+                stringResource(R.string.om_regelverk, Regelverk.VERSJON),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -229,7 +239,40 @@ private fun Bildevalg(tittel: String, tekst: String, type: Bildetype, h: Oppsett
     Inforad(tittel, tekst) {
         FilledTonalButton(onClick = {
             velger.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }) { Text("Last opp") }
+        }) { Text(stringResource(R.string.last_opp)) }
+    }
+}
+
+/** Språkvalg: som telefonen, eller et av språkene appen er oversatt til. */
+@Composable
+private fun Sprakkort() {
+    val context = LocalContext.current
+    val aktivitet = context as? Activity
+    val valgt = remember { Sprak.valgt(context) }
+    Kort {
+        KortTopp(stringResource(R.string.sprak), Icons.Outlined.Language, Disponibel)
+        val valg = listOf<Pair<String?, String>>(null to stringResource(R.string.sprak_telefon)) +
+            Sprak.Stottede.map { it.kode to stringResource(it.navn) }
+        valg.forEach { (kode, navn) ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .selectable(
+                        selected = kode == valgt,
+                        onClick = { if (kode != valgt && aktivitet != null) Sprak.velg(aktivitet, kode) },
+                        role = Role.RadioButton,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = kode == valgt, onClick = null)
+                Text(navn, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+        Text(
+            stringResource(R.string.sprak_info),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

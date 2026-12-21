@@ -1,9 +1,12 @@
 # EAB – Fartsskriver og hviletid
 
+**Norsk** · [English](README.en.md)
+
 Gratis Android-app med åpen kildekode som hjelper lastebilsjåfører å holde oversikt over **kjøre- og hviletid** etter EU-forordning 561/2006 og **arbeidstid** etter den norske forskriften om arbeidstid for sjåfører (FATS).
 
 - Ingen reklame, ingen sporing og ingen konto.
 - Alle data lagres kun lokalt på telefonen.
+- På norsk og engelsk. Flere språk tas gjerne imot (se [Oversette](#oversette)).
 - Lisensiert under GNU GPL v3.
 
 > **Merk:** Appen er et hjelpemiddel. Den erstatter ikke fartsskriveren i bilen, og det er alltid fartsskriveren og regelverket som gjelder.
@@ -32,7 +35,7 @@ Valgfritt kan **Automatisk med GPS** slås på under Oppsett. Da bytter appen ti
 - **Oversikt** – aktivitetsknapper, nedtelling til neste påkrevde pause (4t 30m kjøring eller 6t arbeid), kjøretid, arbeidstid (FATS), pauser og hvile, og brudd siste 28 dager med artikkel 12-merknad.
 - **Logg** – tidslinje 00–24 for valgt dag, hendelser (kan justeres eller slettes) og historikk for 28 dager.
 - **Regler** – søkbar oversikt over regelverket og hvilken regelversjon appen bruker.
-- **Oppsett** – firma, sjåfør, bilder, forhåndsvarsel 30 og 15 min før grensene, og Automatisk med GPS.
+- **Oppsett** – firma, sjåfør, bilder, forhåndsvarsel 30 og 15 min før grensene, Automatisk med GPS og språk.
 
 ## Tillatelser
 
@@ -50,6 +53,12 @@ Appen har to varianter: `github` (med oppdatering i appen) og `fdroid` (uten opp
 
 Data lagres i appens private mappe: aktivitetene i `aktiviteter.json`, innstillingene med DataStore og bildene som filer. Sikkerhetskopiering er slått av.
 
+## Oversette
+
+Alle tekster i appen ligger i `app/src/main/res/values/strings.xml` (engelsk, standard når telefonen har et språk appen ikke kan) og `values-nb/strings.xml` (norsk bokmål). Nytt språk: kopier `values/strings.xml` til `values-xx/strings.xml`, oversett, og legg språket til i `Sprak.Stottede` (`app/src/main/java/io/github/bekkenes/eab/sprak/Sprak.kt`). Se [README.en.md](README.en.md#translating) for en oppskrift på engelsk.
+
+Regelmotoren lager ikke tekst selv: bruddene kommer som `Bruddmelding`, og appen skriver dem på valgt språk.
+
 ## Bygge selv
 
 Krever JDK 17 og Android SDK (enklest via Android Studio).
@@ -60,7 +69,7 @@ Krever JDK 17 og Android SDK (enklest via Android Studio).
 
 APK-en havner i `app/build/outputs/apk/github/debug/`. GitHub Actions setter `-Peab.byggnummer=<byggnummer>`, som blir `versionCode`, slik at hvert bygg er nyere enn det forrige. Hver push og pull request bygges også automatisk i GitHub Actions, og APK-en kan lastes ned fra byggeresultatet.
 
-Skjermbildene til nettsiden tas på en emulator i GitHub Actions med oppdiktede eksempeldata (`.github/workflows/skjermbilder.yml`), og legges på grenen `skjermbilder`.
+Skjermbildene til nettsiden tas på en emulator i GitHub Actions med oppdiktede eksempeldata (`.github/workflows/skjermbilder.yml`), på norsk og engelsk (`en-*.png`), og legges på grenen `skjermbilder`.
 
 ## Teknologi
 
@@ -68,7 +77,7 @@ Kotlin, Jetpack Compose og Material 3. Se [docs/arkitektur-regelmotor.md](docs/a
 
 ## Nettside
 
-Nettsiden [eabapp.no](https://eabapp.no) ligger i `site/`. Se [docs/nettside.md](docs/nettside.md) for oppsett med Cloudflare.
+Nettsiden [eabapp.no](https://eabapp.no) ligger i `site/`, med engelsk versjon i `site/en/`. Forsiden velger språk automatisk (`nettside-worker/index.js`). Se [docs/nettside.md](docs/nettside.md) for oppsett med Cloudflare.
 
 ## Lisens
 

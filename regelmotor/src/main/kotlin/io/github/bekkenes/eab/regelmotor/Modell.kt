@@ -42,6 +42,7 @@ enum class Status { OK, VARSEL, BRUDD }
  * Et regelbrudd.
  *
  * @property alvorlighet `null` for regler som ikke er kategorisert i 2016/403 (FATS og manglende kompensasjon).
+ * @property melding hva bruddet gjelder, med tallene. Teksten lages av appen på brukerens språk.
  * @property avvik hvor mye grensen er overskredet (eller hvor mye hvile som mangler).
  * @property pagaar bruddet pågår fortsatt (for eksempel kjøring som fortsetter over grensen).
  */
@@ -50,12 +51,15 @@ data class Brudd(
     val kilde: String,
     val fra: Instant,
     val til: Instant,
-    val beskrivelse: String,
+    val melding: Bruddmelding,
     val alvorlighet: Alvorlighet?,
     val avvik: Duration,
     val pagaar: Boolean = false,
     val art12Merknad: String? = null,
-)
+) {
+    /** Meldingen på norsk. Appen oversetter [melding] selv. */
+    val beskrivelse: String get() = melding.norsk()
+}
 
 /**
  * Innstillinger for beregningen.

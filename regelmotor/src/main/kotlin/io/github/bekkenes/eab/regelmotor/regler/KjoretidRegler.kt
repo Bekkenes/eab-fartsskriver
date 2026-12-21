@@ -54,14 +54,14 @@ class DagligKjoretidRegel : Regel<DagligKjoretidResultat> {
                     if (kjort > ti) {
                         brudd += Brudd(
                             id, kilde, d.start, slutt,
-                            "Daglig kjøretid ${kjort.somTekst()} over utvidet grense 10t 00m",
+                            Bruddmelding.DagligKjoringOver10(kjort),
                             Alvorlighetsgrad.dagligKjoring10(kjort), kjort - ti, pagaar,
                         )
                     }
                 } else {
                     brudd += Brudd(
                         id, kilde, d.start, slutt,
-                        "Daglig kjøretid ${kjort.somTekst()} over 9t 00m (begge 10-timersdager er brukt denne uken)",
+                        Bruddmelding.DagligKjoringOver9(kjort),
                         Alvorlighetsgrad.dagligKjoring9(kjort), kjort - ni, pagaar,
                     )
                 }
@@ -136,7 +136,7 @@ class UkentligKjoretidRegel : Regel<UkentligKjoretidResultat> {
             val slutt = minOf(tidslinje.nesteUke(u), tidslinje.naa)
             if (k > uke56) {
                 brudd += Brudd(
-                    id, kilde, u, slutt, "Ukentlig kjøretid ${k.somTekst()} over 56t 00m",
+                    id, kilde, u, slutt, Bruddmelding.UkentligKjoring(k),
                     Alvorlighetsgrad.ukentligKjoring(k), k - uke56, u == naaUke && kjorerNaa,
                 )
             }
@@ -145,7 +145,7 @@ class UkentligKjoretidRegel : Regel<UkentligKjoretidResultat> {
                 if (to > uke90) {
                     brudd += Brudd(
                         idToUker, kildeToUker, sum[i - 1].first, slutt,
-                        "Kjøretid to uker på rad ${to.somTekst()} over 90t 00m",
+                        Bruddmelding.ToUkersKjoring(to),
                         Alvorlighetsgrad.toUkersKjoring(to), to - uke90, u == naaUke && kjorerNaa,
                     )
                 }

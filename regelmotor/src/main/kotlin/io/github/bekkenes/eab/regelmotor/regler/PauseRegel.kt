@@ -42,7 +42,7 @@ class PauseRegel : Regel<PauseResultat> {
             if (kjort > grense && periodeStart != null) {
                 brudd += Brudd(
                     regelId = id, kilde = kilde, fra = periodeStart!!, til = sisteKjoring!!,
-                    beskrivelse = "Sammenhengende kjøring ${kjort.somTekst()} uten godkjent pause (maks 4t 30m)",
+                    melding = Bruddmelding.SammenhengendeKjoring(kjort),
                     alvorlighet = Alvorlighetsgrad.sammenhengendeKjoring(kjort),
                     avvik = kjort - grense, pagaar = pagaar,
                 )

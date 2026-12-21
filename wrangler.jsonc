@@ -1,11 +1,16 @@
 // Cloudflare Worker som serverer nettsiden eabapp.no fra site/.
+// Workeren (nettside-worker/index.js) kjører bare for forsiden og velger norsk eller engelsk.
+// Alle andre adresser serveres direkte som statiske filer.
 // Deploy: npx wrangler deploy
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "eab-fartsskriver",
+  "main": "nettside-worker/index.js",
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./site",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/"]
   }
 }

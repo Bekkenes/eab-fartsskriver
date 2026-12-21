@@ -8,6 +8,10 @@
  */
 package io.github.bekkenes.eab
 
+import android.content.Context
+import io.github.bekkenes.eab.sprak.Sprak
+import io.github.bekkenes.eab.ui.screens.Format
+import io.github.bekkenes.eab.varsel.Varsler
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,8 +20,17 @@ import io.github.bekkenes.eab.ui.EabApp
 import io.github.bekkenes.eab.ui.theme.EabTheme
 
 class MainActivity : ComponentActivity() {
+    // Før Android 13 setter appen språket selv (se Sprak).
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Sprak.pakk(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Format.oppdater(resources)
+        // Varselkanalene og planlagte varsler får navn og tekst på språket som gjelder nå.
+        Varsler.opprettKanaler(this)
+        (application as EabApplication).planleggVarsler()
         enableEdgeToEdge()
         setContent {
             EabTheme {

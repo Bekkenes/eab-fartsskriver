@@ -8,6 +8,8 @@
  */
 package io.github.bekkenes.eab.ui.screens
 
+import io.github.bekkenes.eab.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,7 +59,7 @@ fun LoggScreen(
     modifier: Modifier = Modifier,
 ) {
     if (data == null) {
-        FaneSide(modifier, "Aktivitetslogg") {}
+        FaneSide(modifier, stringResource(R.string.aktivitetslogg)) {}
         return
     }
     val sone = data.tidssone
@@ -71,20 +73,20 @@ fun LoggScreen(
 
     FaneSide(
         modifier,
-        tittel = "Aktivitetslogg",
-        undertittel = valgtDag.lang() + " • 24-timers tidslinje",
+        tittel = stringResource(R.string.aktivitetslogg),
+        undertittel = stringResource(R.string.tidslinje_24, valgtDag.lang()),
     ) {
         // Tidslinje 00–24 for valgt dag
         Kort {
             Row {
                 Text(
-                    if (valgtDag == idag) "Dagens fordeling" else "Fordeling ${valgtDag.kort()}",
+                    if (valgtDag == idag) stringResource(R.string.dagens_fordeling) else stringResource(R.string.fordeling_dato, valgtDag.kort()),
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
                 if (valgtDag != idag) {
                     Text(
-                        "Til i dag",
+                        stringResource(R.string.til_i_dag),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.clickable { valgtDagTekst = null },
@@ -104,14 +106,14 @@ fun LoggScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(t.farge))
                         Spacer(Modifier.width(4.dp))
-                        Text(t.navn, style = MaterialTheme.typography.labelSmall)
+                        Text(t.navn(), style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
             val dag = data.historikk.firstOrNull { it.dato == valgtDag }
             if (dag != null) {
                 Text(
-                    "Kjøring ${dag.kjoring.tekst()} • Arbeid ${dag.arbeid.tekst()} • Disponibel ${dag.disponibel.tekst()} • Hvile ${dag.hvile.tekst()}",
+                    stringResource(R.string.dag_sum, dag.kjoring.tekst(), dag.arbeid.tekst(), dag.disponibel.tekst(), dag.hvile.tekst()),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -121,7 +123,7 @@ fun LoggScreen(
         // Hendelser
         Kort {
             Text(
-                if (valgtDag == idag) "Hendelser i dag" else "Hendelser ${valgtDag.kort()}",
+                if (valgtDag == idag) stringResource(R.string.hendelser_idag) else stringResource(R.string.hendelser_dato, valgtDag.kort()),
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
             )
             val hendelser = data.logg.withIndex()
@@ -129,7 +131,7 @@ fun LoggScreen(
                 .reversed()
             if (hendelser.isEmpty()) {
                 Text(
-                    "Ingen registrerte aktiviteter. Tid uten registrering regnes som hvile.",
+                    stringResource(R.string.ingen_registrerte),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -137,7 +139,7 @@ fun LoggScreen(
             hendelser.forEach { (i, a) -> Hendelse(a, data, Modifier.clickable { redigerer = i }) }
             if (hendelser.isNotEmpty()) {
                 Text(
-                    "Trykk på en hendelse for å justere starttid eller slette den.",
+                    stringResource(R.string.trykk_hendelse),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -147,8 +149,8 @@ fun LoggScreen(
         // 28-dagers historikk
         Kort {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("28-dagers historikk", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("Kontrollperiode", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.historikk_28), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.kontrollperiode), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             data.historikk.forEach { d ->
                 Historikkrad(d, d.dato == valgtDag, Modifier.clickable { valgtDagTekst = d.dato.toString() })
@@ -207,8 +209,9 @@ private fun Hendelse(a: Aktivitet, data: Skjermdata, modifier: Modifier) {
     val sone = data.tidssone
     val pagaar = a.slutt == null
     val slutt = a.slutt ?: data.naa
-    val tittel = (if (a.fri) "Ukehvile / fri" else a.type.navn) + if (pagaar) " (pågår)" else ""
-    val tid = "${a.start.klokke(sone)} – ${if (pagaar) "nå" else slutt.klokke(sone)}" +
+    val navn = if (a.fri) stringResource(R.string.ukehvile_fri) else a.type.navn()
+    val tittel = if (pagaar) stringResource(R.string.pagar_parentes, navn) else navn
+    val tid = "${a.start.klokke(sone)} – ${if (pagaar) stringResource(R.string.naa) else slutt.klokke(sone)}" +
         if (a.start.atZone(sone).toLocalDate() != slutt.atZone(sone).toLocalDate()) " (${a.start.atZone(sone).toLocalDate().kort()})" else ""
     Column(modifier) {
         Inforad(tittel, tid + (a.merknad?.let { "\n$it" } ?: ""), markering = a.type.farge) {
@@ -220,9 +223,13 @@ private fun Hendelse(a: Aktivitet, data: Skjermdata, modifier: Modifier) {
 @Composable
 private fun Historikkrad(d: Dagsoversikt, valgt: Boolean, modifier: Modifier) {
     val arbeidet = !d.kjoring.isZero || !d.arbeid.isZero || !d.disponibel.isZero
-    val tekst = if (!arbeidet) "Hvile / fri" else buildString {
-        append("Kjøring ${d.kjoring.tekst()} • Arbeid ${d.arbeid.tekst()}")
-        if (!d.disponibel.isZero) append(" • Disp. ${d.disponibel.tekst()}")
+    val tekst = if (!arbeidet) {
+        stringResource(R.string.hvile_fri)
+    } else {
+        listOfNotNull(
+            stringResource(R.string.hist_kjoring_arbeid, d.kjoring.tekst(), d.arbeid.tekst()),
+            if (!d.disponibel.isZero) stringResource(R.string.hist_disponibel, d.disponibel.tekst()) else null,
+        ).joinToString(" ")
     }
     val harBrudd = d.brudd.isNotEmpty()
     val bakgrunn = when {
@@ -236,7 +243,7 @@ private fun Historikkrad(d: Dagsoversikt, valgt: Boolean, modifier: Modifier) {
                 val verst = d.brudd.mapNotNull { it.alvorlighet }.maxOrNull()
                 Brikke("${d.brudd.size} ${verst?.kode ?: "FATS"}", verst.farge())
             } else if (arbeidet) {
-                Brikke("OK", Hvile)
+                Brikke(stringResource(R.string.ok), Hvile)
             }
         }
     }

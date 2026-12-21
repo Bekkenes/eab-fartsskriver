@@ -8,6 +8,8 @@
  */
 package io.github.bekkenes.eab.oppdatering
 
+import androidx.annotation.StringRes
+
 /** Hvor langt oppdateringen har kommet. */
 sealed interface OppdateringStatus {
     /** Ikke sjekket ennå. */
@@ -20,5 +22,5 @@ sealed interface OppdateringStatus {
 
     data class Tilgjengelig(val info: Versjonsinfo) : OppdateringStatus
 
-    data class Feil(val melding: String) : OppdateringStatus
+    data class Feil(@StringRes val melding: Int) : OppdateringStatus
 }

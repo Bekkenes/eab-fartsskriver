@@ -8,6 +8,9 @@
  */
 package io.github.bekkenes.eab.ui.screens
 
+import io.github.bekkenes.eab.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,11 +49,11 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 private val Art12Aarsaker = listOf(
-    "Manglende egnet parkeringsplass",
-    "Trafikkulykke / stengt vei",
-    "Ekstremvær / kolonnekjøring",
-    "Forsinket ferge / tog",
-    "Annet",
+    R.string.art12_parkering,
+    R.string.art12_ulykke,
+    R.string.art12_vaer,
+    R.string.art12_ferge,
+    R.string.art12_annet,
 )
 
 /**
@@ -71,41 +74,42 @@ fun Art12Dialog(
 
     AlertDialog(
         onDismissRequest = onAvbryt,
-        title = { Text("Ny artikkel 12-merknad") },
+        title = { Text(stringResource(R.string.art12_tittel)) },
         text = {
             Column(
                 Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    "Dokumenter unntak ved uforutsette hendelser (for eksempel full rasteplass, ulykke eller vær) " +
-                        "for å nå et egnet stoppested. Skriv også årsaken på utskriften fra fartsskriveren.",
+                    stringResource(R.string.art12_info),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                Text("Årsak", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                Art12Aarsaker.forEachIndexed { i, tekst -> Valg(tekst, aarsak == i) { aarsak = i } }
+                Text(stringResource(R.string.aarsak), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Art12Aarsaker.forEachIndexed { i, tekst -> Valg(stringResource(tekst), aarsak == i) { aarsak = i } }
                 OutlinedTextField(
                     value = notat,
                     onValueChange = { notat = it },
-                    label = { Text("Tilleggsnotat (valgfritt)") },
-                    placeholder = { Text("F.eks. E39 rasteplass full kl. 13:40, kjørte 10 min videre til neste.") },
+                    label = { Text(stringResource(R.string.tilleggsnotat)) },
+                    placeholder = { Text(stringResource(R.string.tilleggsnotat_eks)) },
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 2,
                 )
-                Text("Gjelder", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.gjelder), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 brudd.take(5).forEachIndexed { i, b ->
-                    Valg("${b.til.atZone(sone).toLocalDate().kort()} • ${b.beskrivelse}", gjelder == i) { gjelder = i }
+                    Valg("${b.til.atZone(sone).toLocalDate().kort()} • ${b.tekst()}", gjelder == i) { gjelder = i }
                 }
-                Valg("Det jeg gjør nå", gjelder == -1) { gjelder = -1 }
+                Valg(stringResource(R.string.det_jeg_gjor_naa), gjelder == -1) { gjelder = -1 }
             }
         },
         confirmButton = {
+            val res = LocalContext.current.resources
             Button(onClick = {
-                val tekst = "Art. 12: ${Art12Aarsaker[aarsak]}" + notat.trim().let { if (it.isEmpty()) "" else ". $it" }
+                val tekst = res.getString(R.string.art12_merknad, res.getString(Art12Aarsaker[aarsak])) +
+                    notat.trim().let { if (it.isEmpty()) "" else ". $it" }
                 onLagre(tekst, brudd.getOrNull(gjelder))
-            }) { Text("Lagre i logg") }
+            }) { Text(stringResource(R.string.lagre_i_logg)) }
         },
-        dismissButton = { TextButton(onClick = onAvbryt) { Text("Avbryt") } },
+        dismissButton = { TextButton(onClick = onAvbryt) { Text(stringResource(R.string.avbryt)) } },
     )
 }
 
@@ -127,18 +131,15 @@ private fun Valg(tekst: String, valgt: Boolean, onVelg: () -> Unit) {
 fun GpsSporsmalDialog(stoppetFra: Instant, sone: ZoneId, onSvar: (AktivitetType) -> Unit, onSenere: () -> Unit) {
     AlertDialog(
         onDismissRequest = onSenere,
-        title = { Text("Bilen har stått stille") },
+        title = { Text(stringResource(R.string.gps_stille_tittel)) },
         text = {
-            Text(
-                "Bilen har stått stille siden kl. ${stoppetFra.klokke(sone)}. Jobber du, eller har du pause? " +
-                    "Svaret registreres fra kl. ${stoppetFra.klokke(sone)}.",
-            )
+            Text(stringResource(R.string.gps_stille_tekst, stoppetFra.klokke(sone)))
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onSenere) { Text("Senere") }
-                Button(onClick = { onSvar(AktivitetType.ARBEID) }) { Text("Arbeid") }
-                Button(onClick = { onSvar(AktivitetType.HVILE) }) { Text("Pause") }
+                TextButton(onClick = onSenere) { Text(stringResource(R.string.senere)) }
+                Button(onClick = { onSvar(AktivitetType.ARBEID) }) { Text(AktivitetType.ARBEID.kortnavn()) }
+                Button(onClick = { onSvar(AktivitetType.HVILE) }) { Text(AktivitetType.HVILE.kortnavn()) }
             }
         },
     )
@@ -162,43 +163,43 @@ fun EndreAktivitetDialog(
     when {
         velgTid -> AlertDialog(
             onDismissRequest = { velgTid = false },
-            title = { Text("Ny starttid for ${aktivitet.type.navn.lowercase()}") },
+            title = { Text(stringResource(R.string.ny_starttid, aktivitet.type.navn().lowercase(Format.locale))) },
             text = { TimePicker(state = tidState) },
             confirmButton = {
                 Button(onClick = {
                     val ny = start.with(LocalTime.of(tidState.hour, tidState.minute)).toInstant()
                     onNyStart(ny)
-                }) { Text("Lagre") }
+                }) { Text(stringResource(R.string.lagre)) }
             },
-            dismissButton = { TextButton(onClick = { velgTid = false }) { Text("Avbryt") } },
+            dismissButton = { TextButton(onClick = { velgTid = false }) { Text(stringResource(R.string.avbryt)) } },
         )
         bekreftSlett -> AlertDialog(
             onDismissRequest = { bekreftSlett = false },
-            title = { Text("Slette aktiviteten?") },
-            text = { Text("Aktiviteten før blir forlenget over denne tiden.") },
-            confirmButton = { Button(onClick = onSlett) { Text("Slett") } },
-            dismissButton = { TextButton(onClick = { bekreftSlett = false }) { Text("Avbryt") } },
+            title = { Text(stringResource(R.string.slette_tittel)) },
+            text = { Text(stringResource(R.string.slette_tekst)) },
+            confirmButton = { Button(onClick = onSlett) { Text(stringResource(R.string.slett)) } },
+            dismissButton = { TextButton(onClick = { bekreftSlett = false }) { Text(stringResource(R.string.avbryt)) } },
         )
         else -> AlertDialog(
             onDismissRequest = onLukk,
-            title = { Text(aktivitet.type.navn) },
+            title = { Text(aktivitet.type.navn()) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Startet ${start.toLocalDate().kort()} kl. ${aktivitet.start.klokke(sone)}")
-                    aktivitet.slutt?.let { Text("Sluttet kl. ${it.klokke(sone)}") }
+                    Text(stringResource(R.string.startet, start.toLocalDate().kort(), aktivitet.start.klokke(sone)))
+                    aktivitet.slutt?.let { Text(stringResource(R.string.sluttet_kl, it.klokke(sone))) }
                     aktivitet.merknad?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
                     Text(
-                        "Glemte du å trykke? Juster starttiden. Aktiviteten før slutter da på det nye tidspunktet.",
+                        stringResource(R.string.glemte_trykke),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },
-            confirmButton = { Button(onClick = { velgTid = true }) { Text("Endre starttid") } },
+            confirmButton = { Button(onClick = { velgTid = true }) { Text(stringResource(R.string.endre_starttid)) } },
             dismissButton = {
                 Row {
-                    TextButton(onClick = { bekreftSlett = true }) { Text("Slett") }
-                    TextButton(onClick = onLukk) { Text("Lukk") }
+                    TextButton(onClick = { bekreftSlett = true }) { Text(stringResource(R.string.slett)) }
+                    TextButton(onClick = onLukk) { Text(stringResource(R.string.lukk)) }
                 }
             },
         )

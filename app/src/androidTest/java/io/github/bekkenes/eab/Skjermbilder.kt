@@ -8,6 +8,8 @@
  */
 package io.github.bekkenes.eab
 
+import android.app.LocaleManager
+import android.os.LocaleList
 import android.content.ContentValues
 import android.graphics.Bitmap
 import android.os.Environment
@@ -52,15 +54,29 @@ class Skjermbilder {
     @Test
     fun taSkjermbilder() {
         runBlocking { leggInnEksempeldata() }
-        ActivityScenario.launch(MainActivity::class.java).use {
-            vent()
-            ta("oversikt")
-            listOf("Logg" to "logg", "Regler" to "regler", "Oppsett" to "oppsett").forEach { (fane, navn) ->
-                compose.onNodeWithTag("fane_$fane").performClick()
+        // Norsk får de vanlige filnavnene (nettsiden og F-Droid bruker dem), engelsk får «en-» foran.
+        listOf("nb" to "", "en" to "en-").forEach { (sprak, prefiks) ->
+            settSprak(sprak)
+            ActivityScenario.launch(MainActivity::class.java).use {
                 vent()
-                ta(navn)
+                ta(prefiks + "oversikt")
+                listOf("Logg" to "logg", "Regler" to "regler", "Oppsett" to "oppsett").forEach { (fane, navn) ->
+                    compose.onNodeWithTag("fane_$fane").performClick()
+                    vent()
+                    ta(prefiks + navn)
+                }
             }
         }
+        settSprak(null)
+    }
+
+    /** Språket i appen (emulatoren kjører Android 14, så LocaleManager finnes). */
+    private fun settSprak(kode: String?) {
+        instrumentasjon.runOnMainSync {
+            instrumentasjon.targetContext.getSystemService(LocaleManager::class.java).applicationLocales =
+                if (kode == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(kode)
+        }
+        Thread.sleep(500)
     }
 
     /** En vanlig arbeidsuke for en oppdiktet sjåfør. Ingen ekte personer eller firma. */

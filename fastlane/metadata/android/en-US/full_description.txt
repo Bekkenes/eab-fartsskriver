@@ -1,6 +1,6 @@
-Free app for truck drivers who want to keep track of driving and rest time under EU Regulation 561/2006, and working time under the Norwegian working time rules for drivers (FATS). The app is in Norwegian.
+Free app for truck drivers who want to keep track of driving and rest time under EU Regulation 561/2006, and working time under the Norwegian working time rules for drivers (FATS). The app is available in English and Norwegian, follows the language of your phone, and the language can be changed under Settings.
 
-You log what you are doing with four buttons: Driving, Work, Availability and Break / rest. The app works out the rest.
+You log what you are doing with four buttons: Driving, Work, Available and Break / rest. The app works out the rest.
 
 <b>Overview</b>
 <ul>

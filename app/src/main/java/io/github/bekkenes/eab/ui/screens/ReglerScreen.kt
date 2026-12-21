@@ -8,6 +8,9 @@
  */
 package io.github.bekkenes.eab.ui.screens
 
+import io.github.bekkenes.eab.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -37,95 +40,101 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import io.github.bekkenes.eab.regelmotor.Regelverk
 
-private data class Regelpunkt(val overskrift: String, val tekst: String)
+private data class Regelpunkt(@StringRes val overskrift: Int, @StringRes val tekst: Int)
 
+/** Et regelkort. Tekstene ligger i strings.xml (regel_*), slik at de kan oversettes. */
 private data class Regelkort(
-    val tittel: String,
-    val merke: String,
-    val sokeord: String,
+    @StringRes val tittel: Int,
+    @StringRes val merke: Int,
+    @StringRes val sokeord: Int,
     val punkter: List<Regelpunkt>,
 )
 
 private val Regelkortene = listOf(
     Regelkort(
-        "Kjøretid (EU 561/2006)", "4t 30m • 9t/10t • 56t • 90t",
-        "kjøretid daglig ukentlig to uker art 6",
+        R.string.regel_kjoretid_tittel, R.string.regel_kjoretid_merke, R.string.regel_kjoretid_sokeord,
         listOf(
-            Regelpunkt("Sammenhengende kjøretid", "Høyst 4 timer og 30 minutter før påkrevd pause (art. 7)."),
-            Regelpunkt("Daglig kjøretid", "Normalt høyst 9 timer mellom to døgnhviler. Kan utvides til 10 timer høyst 2 ganger per kalenderuke (art. 6 nr. 1)."),
-            Regelpunkt("Ukentlig kjøretid", "Høyst 56 timer fra mandag 00:00 til søndag 24:00 (art. 6 nr. 2)."),
-            Regelpunkt("To uker", "Høyst 90 timer til sammen i to påfølgende uker (art. 6 nr. 3)."),
+            Regelpunkt(R.string.regel_kjoretid_1_overskrift, R.string.regel_kjoretid_1_tekst),
+            Regelpunkt(R.string.regel_kjoretid_2_overskrift, R.string.regel_kjoretid_2_tekst),
+            Regelpunkt(R.string.regel_kjoretid_3_overskrift, R.string.regel_kjoretid_3_tekst),
+            Regelpunkt(R.string.regel_kjoretid_4_overskrift, R.string.regel_kjoretid_4_tekst),
         ),
     ),
     Regelkort(
-        "Pauser i kjøretiden", "45 min eller 15 + 30 min",
-        "pause 45 15 30 delt art 7",
+        R.string.regel_pauser_tittel, R.string.regel_pauser_merke, R.string.regel_pauser_sokeord,
         listOf(
-            Regelpunkt("Normal pause", "Minst 45 minutter etter høyst 4t 30m kjøring."),
-            Regelpunkt("Delt pause", "Kan deles: først minst 15 minutter, deretter minst 30 minutter, i den rekkefølgen."),
-            Regelpunkt("Hva er pause", "Under pausen skal du ikke kjøre eller utføre annet arbeid. Disponibel tid regnes ikke som pause."),
+            Regelpunkt(R.string.regel_pauser_1_overskrift, R.string.regel_pauser_1_tekst),
+            Regelpunkt(R.string.regel_pauser_2_overskrift, R.string.regel_pauser_2_tekst),
+            Regelpunkt(R.string.regel_pauser_3_overskrift, R.string.regel_pauser_3_tekst),
         ),
     ),
     Regelkort(
-        "Døgnhvile", "11t • 3 + 9t • redusert 9t (maks 3)",
-        "døgnhvile hvile 11 9 3+9 redusert 24 timer art 8",
+        R.string.regel_dognhvile_tittel, R.string.regel_dognhvile_merke, R.string.regel_dognhvile_sokeord,
         listOf(
-            Regelpunkt("Normal døgnhvile", "Minst 11 sammenhengende timer innen 24 timer etter forrige døgn- eller ukehvile."),
-            Regelpunkt("Delt døgnhvile", "Først minst 3 timer, deretter minst 9 timer (til sammen minst 12 timer)."),
-            Regelpunkt("Redusert døgnhvile", "Minst 9, men under 11 timer. Høyst 3 ganger mellom to ukehviler."),
+            Regelpunkt(R.string.regel_dognhvile_1_overskrift, R.string.regel_dognhvile_1_tekst),
+            Regelpunkt(R.string.regel_dognhvile_2_overskrift, R.string.regel_dognhvile_2_tekst),
+            Regelpunkt(R.string.regel_dognhvile_3_overskrift, R.string.regel_dognhvile_3_tekst),
         ),
     ),
     Regelkort(
-        "Ukehvile", "45t normal • 24t redusert",
-        "ukehvile 45 24 kompensasjon seks døgn art 8",
+        R.string.regel_ukehvile_tittel, R.string.regel_ukehvile_merke, R.string.regel_ukehvile_sokeord,
         listOf(
-            Regelpunkt("Normal ukehvile", "Minst 45 sammenhengende timer. Skal starte senest etter seks 24-timersperioder fra slutten av forrige ukehvile."),
-            Regelpunkt("Redusert ukehvile", "Minst 24 timer. I to påfølgende uker (mandag 00:00 til søndag 24:00) skal det være minst to ukehviler: to normale, eller én normal og én redusert. Du kan altså ikke ha to reduserte ukehviler på rad."),
-            Regelpunkt("Ukehvile over to uker", "En ukehvile som går over to uker, kan regnes i den ene eller den andre uken, men ikke i begge (art. 8 nr. 9). Appen velger det som gir færrest brudd."),
-            Regelpunkt("Kompensasjon", "Det som mangler på en redusert ukehvile, må tas samlet før utgangen av tredje uke etter, knyttet til en annen hvile på minst 9 timer (art. 8 nr. 6b og 7)."),
-            Regelpunkt("Hvor ukehvilen tas", "Normal ukehvile, og hvile over 45 timer som kompensasjon, skal ikke tas i bilen, men på et egnet sted med gode sove- og sanitærforhold (art. 8 nr. 8). Redusert ukehvile kan tas i en bil som står stille og har køye."),
-            Regelpunkt("Hjem hver fjerde uke", "Arbeidsgiveren skal legge opp arbeidet slik at du kan komme hjem (eller til firmaets base) for en normal ukehvile minst én gang i hver fireukersperiode (art. 8 nr. 8a)."),
-            Regelpunkt("Internasjonal godstransport", "Kjører du internasjonalt og tar ukehvilen utenfor landet der firmaet holder til, kan du ha to reduserte ukehviler på rad, om du i fire påfølgende uker har minst fire ukehviler, hvorav minst to normale, og kompenserer før neste normale. Dette unntaket regner ikke appen med ennå."),
-            Regelpunkt("Start ukehvile / fri", "Knappen på Oversikt starter hvile og viser når den holder som redusert (24t) og normal (45t) ukehvile, og når eventuell kompensasjon er tatt. En hel uke med fri eller ferie regnes ikke som brudd."),
+            Regelpunkt(R.string.regel_ukehvile_1_overskrift, R.string.regel_ukehvile_1_tekst),
+            Regelpunkt(R.string.regel_ukehvile_2_overskrift, R.string.regel_ukehvile_2_tekst),
+            Regelpunkt(R.string.regel_ukehvile_3_overskrift, R.string.regel_ukehvile_3_tekst),
+            Regelpunkt(R.string.regel_ukehvile_4_overskrift, R.string.regel_ukehvile_4_tekst),
+            Regelpunkt(R.string.regel_ukehvile_5_overskrift, R.string.regel_ukehvile_5_tekst),
+            Regelpunkt(R.string.regel_ukehvile_6_overskrift, R.string.regel_ukehvile_6_tekst),
+            Regelpunkt(R.string.regel_ukehvile_7_overskrift, R.string.regel_ukehvile_7_tekst),
+            Regelpunkt(R.string.regel_ukehvile_8_overskrift, R.string.regel_ukehvile_8_tekst),
         ),
     ),
     Regelkort(
-        "Arbeidstid (FATS)", "Maks 6t • 48t/60t • 10t natt",
-        "arbeidstid fats 6t 30 45 48 60 nattarbeid 10t 21 06 pause",
+        R.string.regel_fats_tittel, R.string.regel_fats_merke, R.string.regel_fats_sokeord,
         listOf(
-            Regelpunkt("Pause i arbeidstiden", "Høyst 6 timer sammenhengende arbeid (kjøring og annet arbeid). Ved 6–9 timer arbeid til sammen kreves minst 30 minutter pause, over 9 timer minst 45 minutter. Pausen kan deles i deler på minst 15 minutter (§ 15)."),
-            Regelpunkt("Ukentlig arbeidstid", "Høyst 60 timer i én uke, og i gjennomsnitt høyst 48 timer. Appen viser snittet over de siste 16 ukene (§ 13)."),
-            Regelpunkt("Nattarbeid", "Arbeid mellom kl. 21:00 og 06:00 er nattarbeid. Da er arbeidstiden høyst 10 timer i løpet av 24 timer (§ 5 nr. 8 og § 12)."),
-            Regelpunkt("Disponibel tid", "Tid du må være tilgjengelig, men ikke arbeider, er verken arbeidstid eller pause."),
+            Regelpunkt(R.string.regel_fats_1_overskrift, R.string.regel_fats_1_tekst),
+            Regelpunkt(R.string.regel_fats_2_overskrift, R.string.regel_fats_2_tekst),
+            Regelpunkt(R.string.regel_fats_3_overskrift, R.string.regel_fats_3_tekst),
+            Regelpunkt(R.string.regel_fats_4_overskrift, R.string.regel_fats_4_tekst),
+            Regelpunkt(R.string.regel_fats_5_overskrift, R.string.regel_fats_5_tekst),
         ),
     ),
     Regelkort(
-        "Unntak (artikkel 12 og ferge/tog)", "Art. 12 • Ferge/tog",
-        "unntak artikkel 12 art 12 ferge tog parkering nødsituasjon art 9",
+        R.string.regel_unntak_tittel, R.string.regel_unntak_merke, R.string.regel_unntak_sokeord,
         listOf(
-            Regelpunkt("Artikkel 12", "Du kan avvike fra reglene for å nå et egnet stoppested når det trengs for sikkerheten til personer, kjøretøy eller last. Årsaken skal skrives ned straks du stopper, for eksempel på utskriften fra fartsskriveren. Appen lar deg lagre merknaden sammen med bruddet."),
-            Regelpunkt("Ferge og tog", "Normal døgnhvile eller ukehvile kan avbrytes høyst 2 ganger, til sammen høyst 1 time, for å kjøre av eller på ferge eller tog, når du har tilgang til køye eller sovekabin (art. 9)."),
+            Regelpunkt(R.string.regel_unntak_1_overskrift, R.string.regel_unntak_1_tekst),
+            Regelpunkt(R.string.regel_unntak_2_overskrift, R.string.regel_unntak_2_tekst),
         ),
     ),
     Regelkort(
-        "Om appen og regelverket", "Hjelpemiddel",
-        "om appen ansvar fartsskriver versjon",
+        R.string.regel_om_tittel, R.string.regel_om_merke, R.string.regel_om_sokeord,
         listOf(
-            Regelpunkt("Hjelpemiddel", "Appen erstatter ikke fartsskriveren i bilen. Ved kontroll er det fartsskriveren og regelverket som gjelder."),
-            Regelpunkt("Alvorlighet", "Brudd på EU 561/2006 merkes MI, SI, VSI eller MSI etter kommisjonsforordning (EU) 2016/403. FATS-brudd har ingen slik kode."),
+            Regelpunkt(R.string.regel_om_1_overskrift, R.string.regel_om_1_tekst),
+            Regelpunkt(R.string.regel_om_2_overskrift, R.string.regel_om_2_tekst),
         ),
     ),
 )
+
+/** Regelkortet med ferdige tekster på appens språk. */
+private data class VistRegelkort(val tittel: String, val merke: String, val sokeord: String, val punkter: List<Pair<String, String>>)
 
 @Composable
 fun ReglerScreen(modifier: Modifier = Modifier) {
     var sok by rememberSaveable { mutableStateOf("") }
     val q = sok.trim().lowercase()
-    val treff = Regelkortene.filter { k ->
-        q.isEmpty() || k.tittel.lowercase().contains(q) || k.merke.lowercase().contains(q) || k.sokeord.contains(q) ||
-            k.punkter.any { it.overskrift.lowercase().contains(q) || it.tekst.lowercase().contains(q) }
+    val alle = Regelkortene.map { k ->
+        VistRegelkort(
+            stringResource(k.tittel),
+            stringResource(k.merke),
+            stringResource(k.sokeord),
+            k.punkter.map { stringResource(it.overskrift) to stringResource(it.tekst) },
+        )
     }
-    FaneSide(modifier, "Regelverk", "EU 561/2006 (kjøre- og hviletid) og FATS (arbeidstid)") {
+    val treff = alle.filter { k ->
+        q.isEmpty() || k.tittel.lowercase().contains(q) || k.merke.lowercase().contains(q) || k.sokeord.contains(q) ||
+            k.punkter.any { (o, t) -> o.lowercase().contains(q) || t.lowercase().contains(q) }
+    }
+    FaneSide(modifier, stringResource(R.string.regelverk), stringResource(R.string.regelverk_undertittel)) {
         OutlinedTextField(
             value = sok,
             onValueChange = { sok = it },
@@ -133,10 +142,10 @@ fun ReglerScreen(modifier: Modifier = Modifier) {
             singleLine = true,
             shape = RoundedCornerShape(50),
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            placeholder = { Text("Søk i regler (f.eks. ferge, 90t, nattarbeid, art 12)") },
+            placeholder = { Text(stringResource(R.string.sok_regler)) },
         )
         if (treff.isEmpty()) {
-            Text("Ingen regler passet med «$sok».", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.ingen_regler, sok), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         treff.forEachIndexed { i, k -> RegelkortVisning(k, startApen = i == 0 || q.isNotEmpty()) }
         Kilder()
@@ -144,7 +153,7 @@ fun ReglerScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RegelkortVisning(k: Regelkort, startApen: Boolean) {
+private fun RegelkortVisning(k: VistRegelkort, startApen: Boolean) {
     var apen by rememberSaveable(k.tittel, startApen) { mutableStateOf(startApen) }
     Kort(Modifier.clickable { apen = !apen }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -152,16 +161,16 @@ private fun RegelkortVisning(k: Regelkort, startApen: Boolean) {
                 Text(k.tittel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Text(k.merke, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
-            Icon(if (apen) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = if (apen) "Lukk" else "Åpne")
+            Icon(if (apen) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = stringResource(if (apen) R.string.lukk else R.string.aapne))
         }
         AnimatedVisibility(apen) {
             Column {
-                k.punkter.forEach { p ->
+                k.punkter.forEach { (overskrift, tekst) ->
                     Text(
                         buildAnnotatedString {
                             append("• ")
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(p.overskrift + ": ") }
-                            append(p.tekst)
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("$overskrift: ") }
+                            append(tekst)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.fillMaxWidth(),
@@ -176,10 +185,9 @@ private fun RegelkortVisning(k: Regelkort, startApen: Boolean) {
 private fun Kilder() {
     val uri = LocalUriHandler.current
     Kort {
-        Text("Regelverk ${Regelverk.VERSJON}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.regelverk_versjon, Regelverk.VERSJON), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Text(
-            "Beregningene bygger på reglene under, kontrollert ${Regelverk.kontrollertPer.kort()} ${Regelverk.kontrollertPer.year}. " +
-                "Reglene oppdateres med nye versjoner av appen.",
+            stringResource(R.string.kilder_info, "${Regelverk.kontrollertPer.kort()} ${Regelverk.kontrollertPer.year}"),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -187,7 +195,13 @@ private fun Kilder() {
             Column(Modifier.clickable { uri.openUri(k.url) }) {
                 Text(k.kortnavn, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    k.tittel,
+                    stringResource(
+                        when (k) {
+                            Regelverk.EU_561 -> R.string.kilde_561
+                            Regelverk.EU_2016_403 -> R.string.kilde_403
+                            else -> R.string.kilde_fats
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
                     color = MaterialTheme.colorScheme.primary,
                 )

@@ -8,6 +8,7 @@
  */
 package io.github.bekkenes.eab.varsel
 
+import io.github.bekkenes.eab.sprak.Sprak
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
@@ -38,19 +39,21 @@ object Varsler {
     fun opprettKanaler(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(NotificationManager::class.java)
+        // Navnene oppdateres hver gang appen starter, så de følger språket.
+        val r = Sprak.ressurser(context)
         nm.createNotificationChannel(
-            NotificationChannel(KANAL_PAUSE, "Forhåndsvarsel før pause", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "30 og 15 minutter før 4t 30m kjøring og 6 t arbeid"
+            NotificationChannel(KANAL_PAUSE, r.getString(R.string.kanal_pause), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = r.getString(R.string.kanal_pause_tekst)
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(KANAL_GPS_SPORSMAL, "Spørsmål ved stopp", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Spør om du jobber eller har pause når bilen har stått stille en stund"
+            NotificationChannel(KANAL_GPS_SPORSMAL, r.getString(R.string.kanal_sporsmal), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = r.getString(R.string.kanal_sporsmal_tekst)
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(KANAL_GPS, "Automatisk med GPS", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Vises mens appen følger farten for å registrere kjøring"
+            NotificationChannel(KANAL_GPS, r.getString(R.string.auto_gps), NotificationManager.IMPORTANCE_LOW).apply {
+                description = r.getString(R.string.kanal_gps_tekst)
             },
         )
     }

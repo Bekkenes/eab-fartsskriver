@@ -8,6 +8,7 @@
  */
 package io.github.bekkenes.eab.oppdatering
 
+import io.github.bekkenes.eab.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -55,13 +56,13 @@ class Oppdaterer(context: Context) {
                     val tekst = String(hent(Oppdateringsregler.VERSJONSFIL), Charsets.UTF_8)
                     val info = tolk(tekst)
                     when {
-                        info == null -> OppdateringStatus.Feil("Fant ikke gyldig versjonsinformasjon på GitHub.")
+                        info == null -> OppdateringStatus.Feil(R.string.feil_versjonsinfo)
                         Oppdateringsregler.erNyere(BuildConfig.VERSION_CODE.toLong(), info) -> OppdateringStatus.Tilgjengelig(info)
                         else -> OppdateringStatus.Nyeste
                     }
                 } catch (e: Exception) {
                     Log.i("EAB", "Kunne ikke se etter oppdatering", e)
-                    OppdateringStatus.Feil("Fikk ikke kontakt med GitHub. Sjekk nettet og prøv igjen.")
+                    OppdateringStatus.Feil(R.string.feil_kontakt)
                 }
             }
         } finally {

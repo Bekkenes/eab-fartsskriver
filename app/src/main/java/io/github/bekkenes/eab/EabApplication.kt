@@ -8,6 +8,8 @@
  */
 package io.github.bekkenes.eab
 
+import io.github.bekkenes.eab.sprak.Sprak
+import io.github.bekkenes.eab.varsel.RessursVarseltekster
 import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -56,7 +58,11 @@ class EabApplication : Application() {
         scope.launch {
             val paa = oppsett.oppsett.first().forhaandsvarsel
             val plan = if (!paa) emptyList() else withContext(Dispatchers.Default) {
-                VarselPlan.lag(motor.vurder(lager.logg.value, Instant.now()), motor.innstillinger.tidssone)
+                VarselPlan.lag(
+                    motor.vurder(lager.logg.value, Instant.now()),
+                    motor.innstillinger.tidssone,
+                    RessursVarseltekster(Sprak.ressurser(this@EabApplication)),
+                )
             }
             Varsler.planlegg(this@EabApplication, plan)
         }

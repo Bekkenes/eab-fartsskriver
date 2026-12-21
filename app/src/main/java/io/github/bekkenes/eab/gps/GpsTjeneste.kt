@@ -8,6 +8,7 @@
  */
 package io.github.bekkenes.eab.gps
 
+import io.github.bekkenes.eab.sprak.Sprak
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -159,8 +160,8 @@ class GpsTjeneste : Service(), LocationListener {
     private fun tjenestevarsel(): Notification =
         NotificationCompat.Builder(this, Varsler.KANAL_GPS)
             .setSmallIcon(R.drawable.ic_varsel)
-            .setContentTitle("Automatisk med GPS er på")
-            .setContentText("Registrerer kjøring ut fra farten. Posisjonen blir på telefonen.")
+            .setContentTitle(Sprak.ressurser(this).getString(R.string.gps_varsel_tittel))
+            .setContentText(Sprak.ressurser(this).getString(R.string.gps_varsel_tekst))
             .setOngoing(true)
             .setContentIntent(Varsler.aapneAppIntent(this))
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -170,15 +171,16 @@ class GpsTjeneste : Service(), LocationListener {
     private fun visSporsmal(stoppetFra: Instant) {
         if (!Varsler.harTillatelse(this)) return
         val kl = DateTimeFormatter.ofPattern("HH:mm").format(stoppetFra.atZone(ZoneId.systemDefault()))
+        val r = Sprak.ressurser(this)
         val n = NotificationCompat.Builder(this, Varsler.KANAL_GPS_SPORSMAL)
             .setSmallIcon(R.drawable.ic_varsel)
-            .setContentTitle("Bilen har stått stille siden kl. $kl")
-            .setContentText("Jobber du, eller har du pause?")
+            .setContentTitle(r.getString(R.string.gps_sporsmal_tittel, kl))
+            .setContentText(r.getString(R.string.gps_sporsmal_tekst))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(Varsler.aapneAppIntent(this))
-            .addAction(0, "Arbeid", svarIntent(AktivitetType.ARBEID))
-            .addAction(0, "Pause", svarIntent(AktivitetType.HVILE))
+            .addAction(0, r.getString(R.string.mode_arbeid), svarIntent(AktivitetType.ARBEID))
+            .addAction(0, r.getString(R.string.mode_pause_kort), svarIntent(AktivitetType.HVILE))
             .setOngoing(true)
             .build()
         NotificationManagerCompat.from(this).notify(GpsTilstand.VARSEL_SPORSMAL, n)

@@ -8,6 +8,8 @@
  */
 package io.github.bekkenes.eab.ui.screens
 
+import android.content.res.Resources
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,13 +47,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.bekkenes.eab.R
 import io.github.bekkenes.eab.regelmotor.AktivitetType
 import io.github.bekkenes.eab.regelmotor.Alvorlighet
 import io.github.bekkenes.eab.regelmotor.Brudd
-import io.github.bekkenes.eab.regelmotor.somTekst
+import io.github.bekkenes.eab.regelmotor.Bruddmelding
+import io.github.bekkenes.eab.regelmotor.DognhvileKrav
 import io.github.bekkenes.eab.ui.theme.Arbeid
 import io.github.bekkenes.eab.ui.theme.Brudd as BruddFarge
 import io.github.bekkenes.eab.ui.theme.Disponibel
@@ -66,16 +72,24 @@ import java.util.Locale
 
 // ---------- Aktivitetstyper ----------
 
-val AktivitetType.navn: String
+@get:StringRes
+val AktivitetType.navnRes: Int
     get() = when (this) {
-        AktivitetType.KJORING -> "Kjøring"
-        AktivitetType.ARBEID -> "Arbeid"
-        AktivitetType.DISPONIBEL -> "Disponibel"
-        AktivitetType.HVILE -> "Pause / hvile"
+        AktivitetType.KJORING -> R.string.mode_kjoring
+        AktivitetType.ARBEID -> R.string.mode_arbeid
+        AktivitetType.DISPONIBEL -> R.string.mode_disponibel
+        AktivitetType.HVILE -> R.string.mode_pause
     }
 
-val AktivitetType.kortnavn: String
-    get() = if (this == AktivitetType.HVILE) "Pause" else navn
+@get:StringRes
+val AktivitetType.kortnavnRes: Int
+    get() = if (this == AktivitetType.HVILE) R.string.mode_pause_kort else navnRes
+
+@Composable
+fun AktivitetType.navn(): String = stringResource(navnRes)
+
+@Composable
+fun AktivitetType.kortnavn(): String = stringResource(kortnavnRes)
 
 val AktivitetType.farge: Color
     get() = when (this) {
@@ -98,22 +112,51 @@ val Knapperekkefolge = listOf(AktivitetType.KJORING, AktivitetType.ARBEID, Aktiv
 
 // ---------- Formatering ----------
 
-val Norsk: Locale = Locale.forLanguageTag("nb-NO")
-private val klokkeFormat = DateTimeFormatter.ofPattern("HH:mm")
-private val datoFormat = DateTimeFormatter.ofPattern("EEE d. MMM", Norsk)
-private val langDatoFormat = DateTimeFormatter.ofPattern("EEEE d. MMMM", Norsk)
+/**
+ * Tall, datoer og klokkeslett på appens språk. Settes av [io.github.bekkenes.eab.MainActivity]
+ * hver gang skjermen lages (også når språket byttes).
+ */
+object Format {
+    var locale: Locale = Locale.getDefault()
+        private set
+    private var varighet = "%1\$dt %2\$02dm"
+    private var klIdag = "kl. %1\$s"
+    private var klDato = "%1\$s kl. %2\$s"
+    private var datoKort: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d. MMM", locale)
+    private var datoLang: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d. MMMM", locale)
+    internal val klokke: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-fun Instant.klokke(sone: ZoneId): String = klokkeFormat.format(atZone(sone))
+    fun oppdater(res: Resources) {
+        locale = res.configuration.locales[0]
+        varighet = res.getString(R.string.fmt_varighet)
+        klIdag = res.getString(R.string.fmt_kl_idag)
+        klDato = res.getString(R.string.fmt_kl_dato)
+        datoKort = DateTimeFormatter.ofPattern(res.getString(R.string.fmt_dato_kort), locale)
+        datoLang = DateTimeFormatter.ofPattern(res.getString(R.string.fmt_dato_lang), locale)
+    }
 
-/** «man. 14. des» (forkortelsene fra Android har selv punktum). */
-fun LocalDate.kort(): String = datoFormat.format(this).trimEnd('.')
+    fun varighet(d: Duration): String {
+        val min = d.abs().toMinutes()
+        return (if (d.isNegative) "-" else "") + String.format(locale, varighet, min / 60, min % 60)
+    }
 
-fun LocalDate.lang(): String = langDatoFormat.format(this).replaceFirstChar { it.titlecase(Norsk) }
+    fun kort(dato: LocalDate): String = datoKort.format(dato).trimEnd('.')
+    fun lang(dato: LocalDate): String = datoLang.format(dato).replaceFirstChar { it.titlecase(locale) }
+    fun klIdag(kl: String): String = String.format(locale, klIdag, kl)
+    fun klDato(dato: String, kl: String): String = String.format(locale, klDato, dato, kl)
+}
+
+fun Instant.klokke(sone: ZoneId): String = Format.klokke.format(atZone(sone))
+
+/** «man. 14. des» / «Mon 14 Dec». */
+fun LocalDate.kort(): String = Format.kort(this)
+
+fun LocalDate.lang(): String = Format.lang(this)
 
 /** «kl. 14:30» i dag, ellers «tir. 15. des kl. 14:30». */
 fun Instant.tidspunkt(naa: Instant, sone: ZoneId): String {
     val dato = atZone(sone).toLocalDate()
-    return if (dato == naa.atZone(sone).toLocalDate()) "kl. ${klokke(sone)}" else "${dato.kort()} kl. ${klokke(sone)}"
+    return if (dato == naa.atZone(sone).toLocalDate()) Format.klIdag(klokke(sone)) else Format.klDato(dato.kort(), klokke(sone))
 }
 
 /** Nedtelling som «01:18» (timer:minutter). */
@@ -122,9 +165,80 @@ fun Duration.nedtelling(): String {
     return "%02d:%02d".format(min / 60, min % 60)
 }
 
-fun Duration.tekst(): String = somTekst()
+fun Duration.tekst(): String = Format.varighet(this)
 
 fun Brudd.alvorlighetKode(): String = alvorlighet?.kode ?: "FATS"
+
+@Composable
+fun Alvorlighet.visningsnavn(): String = stringResource(
+    when (this) {
+        Alvorlighet.MI -> R.string.alv_mi
+        Alvorlighet.SI -> R.string.alv_si
+        Alvorlighet.VSI -> R.string.alv_vsi
+        Alvorlighet.MSI -> R.string.alv_msi
+    },
+)
+
+/** Bruddet som tekst på appens språk. */
+@Composable
+fun Brudd.tekst(): String {
+    val r = LocalContext.current.resources
+    return bruddtekst(r, melding)
+}
+
+fun bruddtekst(r: Resources, m: Bruddmelding): String = when (m) {
+    is Bruddmelding.SammenhengendeKjoring -> r.getString(R.string.bm_sammenhengende_kjoring, m.kjort.tekst())
+    is Bruddmelding.DagligKjoringOver10 -> r.getString(R.string.bm_daglig_over_10, m.kjort.tekst())
+    is Bruddmelding.DagligKjoringOver9 -> r.getString(R.string.bm_daglig_over_9, m.kjort.tekst())
+    is Bruddmelding.UkentligKjoring -> r.getString(R.string.bm_ukentlig_kjoring, m.kjort.tekst())
+    is Bruddmelding.ToUkersKjoring -> r.getString(R.string.bm_to_ukers_kjoring, m.kjort.tekst())
+    is Bruddmelding.DognhvileForKort -> r.getString(
+        R.string.bm_dognhvile_for_kort,
+        m.hvile.tekst(),
+        r.getString(
+            when (m.type) {
+                DognhvileKrav.DELT -> R.string.bm_krav_delt
+                DognhvileKrav.REDUSERT -> R.string.bm_krav_redusert
+                DognhvileKrav.NORMAL -> R.string.bm_krav_normal
+            },
+        ),
+        m.krav.tekst(),
+    )
+    is Bruddmelding.DognhvileReduserteBrukt -> r.getString(R.string.bm_reduserte_brukt, m.hvile.tekst())
+    is Bruddmelding.UkehvileForSent -> r.getString(R.string.bm_ukehvile_for_sent, m.forSent.tekst())
+    is Bruddmelding.UkehvileOvertid -> r.getString(R.string.bm_ukehvile_overtid, m.forSent.tekst())
+    is Bruddmelding.KompensasjonMangler -> r.getString(R.string.bm_kompensasjon_mangler, m.behov.tekst())
+    is Bruddmelding.IngenNormalUkehvile -> m.lengste?.let {
+        r.getString(R.string.bm_ingen_normal_lengste, m.uke1, m.uke2, it.tekst())
+    } ?: r.getString(R.string.bm_ingen_normal, m.uke1, m.uke2)
+    is Bruddmelding.BareEnUkehvile -> r.getString(R.string.bm_bare_en_ukehvile, m.uke1, m.uke2)
+    is Bruddmelding.ArbeidUtenPause -> r.getString(R.string.bm_arbeid_uten_pause, m.arbeid.tekst())
+    is Bruddmelding.ForLitePause -> r.getString(R.string.bm_for_lite_pause, m.pauser.tekst(), m.arbeid.tekst(), m.krav.tekst())
+    is Bruddmelding.Nattarbeid -> r.getString(R.string.bm_nattarbeid, m.arbeid.tekst())
+    is Bruddmelding.UkentligArbeid -> r.getString(R.string.bm_ukentlig_arbeid, m.arbeid.tekst())
+}
+
+private val ArtNrOg = Regex("""art\. (\d+) nr\. (\w+) og (\w+)""")
+private val ArtNr = Regex("""art\. (\d+) nr\. (\w+)""")
+private val Art = Regex("""art\. (\d+)""")
+
+/** Henvisningen fra regelmotoren («EU 561/2006 art. 8 nr. 6») på appens språk. */
+@Composable
+fun Brudd.kildeTekst(): String {
+    val r = LocalContext.current.resources
+    ArtNrOg.find(kilde)?.let { m ->
+        val (a, b, c) = m.destructured
+        return kilde.replaceRange(m.range, r.getString(R.string.kilde_art_nr_og, a, b, c))
+    }
+    ArtNr.find(kilde)?.let { m ->
+        val (a, b) = m.destructured
+        return kilde.replaceRange(m.range, r.getString(R.string.kilde_art_nr, a, b))
+    }
+    Art.find(kilde)?.let { m ->
+        return kilde.replaceRange(m.range, r.getString(R.string.kilde_art, m.groupValues[1]))
+    }
+    return kilde
+}
 
 fun Alvorlighet?.farge(): Color = when (this) {
     null, Alvorlighet.MI -> Arbeid

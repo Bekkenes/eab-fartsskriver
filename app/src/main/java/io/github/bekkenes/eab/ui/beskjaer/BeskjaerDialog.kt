@@ -8,6 +8,8 @@
  */
 package io.github.bekkenes.eab.ui.beskjaer
 
+import io.github.bekkenes.eab.R
+import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -80,7 +82,7 @@ fun BeskjaerDialog(
                 modifier = Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp),
             )
             Text(
-                "Dra for å flytte, knip for å zoome.",
+                stringResource(R.string.dra_zoom),
                 color = Color.White.copy(alpha = 0.7f),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
@@ -144,11 +146,11 @@ fun BeskjaerDialog(
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
             ) {
-                OutlinedButton(onClick = onAvbryt) { Text("Avbryt", color = Color.White) }
+                OutlinedButton(onClick = onAvbryt) { Text(stringResource(R.string.avbryt), color = Color.White) }
                 Button(onClick = {
                     val r = utsnitt?.kilde() ?: return@Button
                     onBruk(Bitmap.createBitmap(bilde, r.x, r.y, r.bredde, r.hoyde))
-                }) { Text("Bruk") }
+                }) { Text(stringResource(R.string.bruk)) }
             }
         }
     }

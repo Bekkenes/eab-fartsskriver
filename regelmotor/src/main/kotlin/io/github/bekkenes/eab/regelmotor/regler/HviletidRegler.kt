@@ -155,7 +155,7 @@ class UkehvileRegel : Regel<UkehvileResultat> {
                 val forSent = Duration.between(frist, start)
                 brudd += Brudd(
                     "EU561-art8-6-seks", "EU 561/2006 art. 8 nr. 6", uker[i - 1].blokk.slutt, start,
-                    "Ukehvile startet ${forSent.somTekst()} for sent (senest etter seks 24-timersperioder)",
+                    Bruddmelding.UkehvileForSent(forSent),
                     Alvorlighetsgrad.seksDogn(forSent), forSent,
                 )
             }
@@ -171,7 +171,7 @@ class UkehvileRegel : Regel<UkehvileResultat> {
                 val forSent = Duration.between(senestStart, naa)
                 brudd += Brudd(
                     "EU561-art8-6-seks", "EU 561/2006 art. 8 nr. 6", sisteAvsluttet.blokk.slutt, naa,
-                    "Ukehvile er ${forSent.somTekst()} på overtid (senest etter seks 24-timersperioder)",
+                    Bruddmelding.UkehvileOvertid(forSent),
                     Alvorlighetsgrad.seksDogn(forSent), forSent, pagaar = true,
                 )
             }
@@ -196,7 +196,7 @@ class UkehvileRegel : Regel<UkehvileResultat> {
             } else if (naa.isAfter(frist)) {
                 brudd += Brudd(
                     "EU561-art8-7", "EU 561/2006 art. 8 nr. 7", u.blokk.start, frist,
-                    "Redusert ukehvile er ikke kompensert (${behov.somTekst()} innen utgangen av tredje uke etter)",
+                    Bruddmelding.KompensasjonMangler(behov),
                     null, behov,
                 )
             } else {
@@ -334,15 +334,14 @@ private class ToUkersregel(
         return if (lengste < timer(45)) {
             Brudd(
                 regelId, kilde, fra, til,
-                "Uke $a og $b: ingen normal ukehvile på 45t 00m. I to påfølgende uker kreves minst én normal ukehvile" +
-                    if (i.isNotEmpty()) " (lengste var ${lengste.somTekst()})" else "",
+                Bruddmelding.IngenNormalUkehvile(a, b, if (i.isNotEmpty()) lengste else null),
                 if (i.isEmpty()) null else Alvorlighetsgrad.ukehvile45(lengste),
                 timer(45) - lengste,
             )
         } else {
             Brudd(
                 regelId, kilde, fra, til,
-                "Uke $a og $b: bare én ukehvile. I to påfølgende uker kreves minst to (én normal og én redusert på minst 24t)",
+                Bruddmelding.BareEnUkehvile(a, b),
                 null, timer(24),
             )
         }
