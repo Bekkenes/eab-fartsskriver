@@ -38,8 +38,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.bekkenes.eab.R
@@ -51,7 +49,6 @@ import io.github.bekkenes.eab.oppdatering.OppdateringStatus
 import io.github.bekkenes.eab.regelmotor.AktivitetType
 import io.github.bekkenes.eab.ui.screens.Art12Dialog
 import io.github.bekkenes.eab.ui.screens.OppdateringDialog
-import io.github.bekkenes.eab.ui.screens.OppdateringHandlinger
 import io.github.bekkenes.eab.ui.screens.OppdateringKort
 import io.github.bekkenes.eab.ui.screens.GpsSporsmalDialog
 import io.github.bekkenes.eab.ui.screens.LoggScreen
@@ -79,13 +76,10 @@ fun EabApp(vm: EabViewModel = viewModel()) {
     var visArt12 by rememberSaveable { mutableStateOf(false) }
     var utsattSporsmal by remember { mutableStateOf<java.time.Instant?>(null) }
 
-    // Oppdatering inne i appen (bare GitHub-versjonen).
+    // Se etter ny versjon (bare GitHub-versjonen).
     val oppdaterer = vm.oppdaterer
     val oppdatering by vm.oppdatering.collectAsStateWithLifecycle()
-    var visOppdatering by rememberSaveable { mutableStateOf(false) }
     var avvistOppdatering by rememberSaveable { mutableStateOf(false) }
-    var kanInstallere by remember { mutableStateOf(oppdaterer.kanInstallere()) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { kanInstallere = oppdaterer.kanInstallere() }
     LaunchedEffect(lagretOppsett?.sjekkOppdatering) {
         if (oppdaterer.aktivert && lagretOppsett?.sjekkOppdatering == true && oppdatering == OppdateringStatus.Ukjent) {
             vm.sjekkOppdatering()
@@ -93,27 +87,6 @@ fun EabApp(vm: EabViewModel = viewModel()) {
     }
     // Spør bare av seg selv når bilen ikke kjører, og ikke igjen etter «Senere».
     val kjorer = data?.pagaaende?.type == AktivitetType.KJORING
-    LaunchedEffect(oppdatering, kjorer) {
-        if (oppdatering is OppdateringStatus.Tilgjengelig && !avvistOppdatering && !kjorer) visOppdatering = true
-    }
-    val oppdateringHandlinger = OppdateringHandlinger(
-        sjekk = { vm.sjekkOppdatering() },
-        lastNed = { s ->
-            val info = when (s) {
-                is OppdateringStatus.Tilgjengelig -> s.info
-                is OppdateringStatus.Feil -> s.info
-                else -> null
-            }
-            if (info != null) vm.lastNedOppdatering(info)
-        },
-        installer = { oppdaterer.installer(context, it.fil) },
-        giTillatelse = { oppdaterer.aapneTillatelse(context) },
-    )
-    // Når nedlastingen er ferdig og appen har lov, åpnes Androids «Oppdater appen?» med en gang.
-    LaunchedEffect(oppdatering) {
-        val s = oppdatering
-        if (s is OppdateringStatus.Klar && visOppdatering && kanInstallere) oppdaterer.installer(context, s.fil)
-    }
 
     // Bildene lastes på nytt når de endres.
     var bilder by remember { mutableStateOf<Map<Bildetype, Bitmap?>>(emptyMap()) }
@@ -192,13 +165,8 @@ fun EabApp(vm: EabViewModel = viewModel()) {
                                 status = oppdatering,
                                 sjekkVedOppstart = oppsett.sjekkOppdatering,
                                 settSjekkVedOppstart = { vm.settSjekkOppdatering(it) },
-                                h = oppdateringHandlinger,
-                                onVis = {
-                                    visOppdatering = true
-                                    (oppdatering as? OppdateringStatus.Klar)?.let {
-                                        if (kanInstallere) oppdaterer.installer(context, it.fil)
-                                    }
-                                },
+                                onSjekk = { vm.sjekkOppdatering() },
+                                onOppdater = { oppdaterer.lastNed(context, it) },
                             )
                         }
                     },
@@ -236,15 +204,15 @@ fun EabApp(vm: EabViewModel = viewModel()) {
         )
     }
 
-    if (visOppdatering) {
+    val ny = oppdatering
+    if (ny is OppdateringStatus.Tilgjengelig && !avvistOppdatering && !kjorer) {
         OppdateringDialog(
-            status = oppdatering,
-            kanInstallere = kanInstallere,
-            h = oppdateringHandlinger,
-            onLukk = {
-                visOppdatering = false
+            info = ny.info,
+            onOppdater = {
                 avvistOppdatering = true
+                oppdaterer.lastNed(context, ny.info)
             },
+            onLukk = { avvistOppdatering = true },
         )
     }
 

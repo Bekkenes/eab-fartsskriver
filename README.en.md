@@ -43,10 +43,11 @@ Optionally, **Automatic with GPS** can be turned on under Settings. The app then
 | Alarms and reminders | So alerts arrive on the minute (optional) |
 | Location (only when GPS automation is on) | To read the speed. Not stored |
 | Foreground service | Keeps GPS automation running while the screen is off |
-| Internet (GitHub version only) | Check for and download a new version from GitHub. No data is sent |
-| Install apps (GitHub version only) | So Android can ask to install the update |
+| Internet (GitHub version only) | Check for a new version on GitHub. No data is sent |
 
-The app has two flavours: `github` (with in-app updates) and `fdroid` (no updates, no internet access and no permission to install apps). F-Droid builds the `fdroid` flavour.
+The internet is only used for the update check: the app fetches `versjon.json` from the `utvikling` release on GitHub. If there is a newer version, “Update” opens the APK download in the browser, and Android installs it from there. The check can be turned off under Settings.
+
+The app has two flavours: `github` (with the update check) and `fdroid` (no update check and no internet access). F-Droid builds the `fdroid` flavour.
 
 ## Translating
 

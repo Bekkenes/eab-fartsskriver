@@ -16,7 +16,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.bekkenes.eab.EabApplication
 import io.github.bekkenes.eab.data.Bildetype
 import io.github.bekkenes.eab.data.Oppsett
-import io.github.bekkenes.eab.oppdatering.Versjonsinfo
 import io.github.bekkenes.eab.regelmotor.Aktivitet
 import io.github.bekkenes.eab.regelmotor.AktivitetType
 import io.github.bekkenes.eab.regelmotor.Brudd
@@ -93,11 +92,10 @@ class EabViewModel(application: Application) : AndroidViewModel(application) {
     fun settAutoGps(v: Boolean) = viewModelScope.launch { app.oppsett.settAutoGps(v) }
     fun settSjekkOppdatering(v: Boolean) = viewModelScope.launch { app.oppsett.settSjekkOppdatering(v) }
 
-    // Oppdatering inne i appen (bare GitHub-versjonen)
+    // Se etter ny versjon (bare GitHub-versjonen)
     val oppdaterer get() = app.oppdaterer
     val oppdatering = app.oppdaterer.status
     fun sjekkOppdatering() = app.scope.launch { app.oppdaterer.sjekk() }
-    fun lastNedOppdatering(info: Versjonsinfo) = app.scope.launch { app.oppdaterer.lastNed(info) }
     /** Bildet som beskjæres nå, eller `null`. */
     val beskjaering = MutableStateFlow<Pair<Bildetype, Bitmap>?>(null)
 
