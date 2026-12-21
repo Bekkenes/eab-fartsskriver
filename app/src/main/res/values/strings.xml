@@ -226,6 +226,8 @@
     <string name="gps_status_folger">Status: following speed</string>
     <string name="gps_status_starter">Status: starting …</string>
     <string name="sprak">Language</string>
+    <string name="sprak_nb">Norsk (bokmål)</string>
+    <string name="sprak_en">English</string>
     <string name="sprak_telefon">Same as phone</string>
     <string name="sprak_info">Missing your language? Translations are welcome on GitHub.</string>
     <string name="om_appen">About the app</string>
