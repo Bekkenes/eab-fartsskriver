@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Versjonen for utgivelser (F-Droid leser disse to linjene).
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
 
         // GitHub Actions setter byggnummeret, slik at hvert testbygg får en høyere versionCode
         // og appen kan se at det finnes en nyere versjon.
