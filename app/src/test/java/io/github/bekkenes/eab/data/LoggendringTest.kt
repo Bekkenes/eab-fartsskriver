@@ -13,6 +13,7 @@ import io.github.bekkenes.eab.regelmotor.AktivitetType.ARBEID
 import io.github.bekkenes.eab.regelmotor.AktivitetType.HVILE
 import io.github.bekkenes.eab.regelmotor.AktivitetType.KJORING
 import io.github.bekkenes.eab.regelmotor.Brudd
+import io.github.bekkenes.eab.regelmotor.Bruddmelding
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -95,7 +96,7 @@ class LoggendringTest {
         var logg = Loggendring.bytt(emptyList(), KJORING, t(0))
         logg = Loggendring.bytt(logg, HVILE, t(290))
         logg = Loggendring.bytt(logg, ARBEID, t(340))
-        val brudd = Brudd("EU561-art7", "EU 561/2006 art. 7", t(0), t(290), "x", null, Duration.ofMinutes(20))
+        val brudd = Brudd("EU561-art7", "EU 561/2006 art. 7", t(0), t(290), Bruddmelding.SammenhengendeKjoring(Duration.ofMinutes(290)), null, Duration.ofMinutes(20))
         logg = Loggendring.leggTilMerknad(logg, "Art. 12: full rasteplass", brudd)
         assertEquals("Art. 12: full rasteplass", logg[0].merknad)
         assertNull(logg[2].merknad)

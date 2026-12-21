@@ -68,6 +68,11 @@ android {
         compose = true
         buildConfig = true
     }
+    // Lar Android 13+ vise språkvalg for appen i telefonens innstillinger.
+    // Språkene hentes fra res/values-*; standardspråket står i res/resources.properties.
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 kotlin {

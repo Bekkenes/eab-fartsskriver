@@ -19,6 +19,23 @@ import java.time.format.DateTimeFormatter
 /** Et varsel som skal vises på et bestemt tidspunkt. [id] er fast per varseltype. */
 data class PlanlagtVarsel(val id: Int, val tid: Instant, val tittel: String, val tekst: String)
 
+/** Tekstene i varslene. Appen bruker strings.xml ([RessursVarseltekster]); testene bruker [NorskeVarseltekster]. */
+interface Varseltekster {
+    fun pauseTittel(min: Long): String
+    /** [delt]: første del av en delt pause er tatt, så det gjenstår 30 min. */
+    fun pauseTekst(kl: String, delt: Boolean): String
+    fun arbeidTittel(min: Long): String
+    fun arbeidTekst(grense: Duration, kl: String): String
+}
+
+object NorskeVarseltekster : Varseltekster {
+    override fun pauseTittel(min: Long) = "Pause om $min min"
+    override fun pauseTekst(kl: String, delt: Boolean) =
+        "Du når 4t 30m kjøring kl. $kl. Ta pause på ${if (delt) "30 min (andre del av delt pause)" else "45 min (eller 15 + 30 min)"}."
+    override fun arbeidTittel(min: Long) = "Pause i arbeidstiden om $min min"
+    override fun arbeidTekst(grense: Duration, kl: String) = "Du når ${grense.somTekst()} sammenhengende arbeid kl. $kl (FATS § 15)."
+}
+
 /**
  * Regner ut forhåndsvarslene: 30 og 15 minutter før 4t 30m sammenhengende kjøring
  * (EU 561/2006 art. 7) og før 6 t sammenhengende arbeid (FATS § 15).
@@ -37,20 +54,23 @@ object VarselPlan {
 
     private val klokke = DateTimeFormatter.ofPattern("HH:mm")
 
-    fun lag(s: Sammendrag, tidssone: ZoneId = ZoneId.of("Europe/Oslo")): List<PlanlagtVarsel> {
+    fun lag(
+        s: Sammendrag,
+        tidssone: ZoneId = ZoneId.of("Europe/Oslo"),
+        tekster: Varseltekster = NorskeVarseltekster,
+    ): List<PlanlagtVarsel> {
         val naa = s.naa
         val ut = mutableListOf<PlanlagtVarsel>()
         val kl = { t: Instant -> klokke.format(t.atZone(tidssone)) }
 
         if (s.aktivitet == AktivitetType.KJORING && !s.pause.gjenstaaende.isNegative) {
             val grense = naa.plus(s.pause.gjenstaaende)
-            val pause = if (s.pause.forsteDelTatt) "30 min (andre del av delt pause)" else "45 min (eller 15 + 30 min)"
             listOf(ID_KJORING_30, ID_KJORING_15).zip(FORHAAND).forEach { (id, min) ->
                 val tid = grense.minus(Duration.ofMinutes(min))
                 if (tid.isAfter(naa)) ut += PlanlagtVarsel(
                     id, tid,
-                    "Pause om $min min",
-                    "Du når 4t 30m kjøring kl. ${kl(grense)}. Ta pause på $pause.",
+                    tekster.pauseTittel(min),
+                    tekster.pauseTekst(kl(grense), s.pause.forsteDelTatt),
                 )
             }
         }
@@ -62,8 +82,8 @@ object VarselPlan {
                 val tid = grense.minus(Duration.ofMinutes(min))
                 if (tid.isAfter(naa)) ut += PlanlagtVarsel(
                     id, tid,
-                    "Pause i arbeidstiden om $min min",
-                    "Du når ${s.arbeidstid.sammenhengendeGrense.somTekst()} sammenhengende arbeid kl. ${kl(grense)} (FATS § 15).",
+                    tekster.arbeidTittel(min),
+                    tekster.arbeidTekst(s.arbeidstid.sammenhengendeGrense, kl(grense)),
                 )
             }
         }

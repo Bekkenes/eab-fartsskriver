@@ -8,6 +8,7 @@
  */
 package io.github.bekkenes.eab.oppdatering
 
+import androidx.annotation.StringRes
 import java.io.File
 
 /** Hvor langt oppdateringen har kommet. */
@@ -29,5 +30,5 @@ sealed interface OppdateringStatus {
     data class Klar(val info: Versjonsinfo, val fil: File) : OppdateringStatus
 
     /** [info] er satt når feilen kom under nedlastingen, slik at sjåføren kan prøve igjen. */
-    data class Feil(val melding: String, val info: Versjonsinfo? = null) : OppdateringStatus
+    data class Feil(@StringRes val melding: Int, val info: Versjonsinfo? = null) : OppdateringStatus
 }

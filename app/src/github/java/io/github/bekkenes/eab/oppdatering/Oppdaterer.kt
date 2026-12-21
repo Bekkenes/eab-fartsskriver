@@ -8,6 +8,7 @@
  */
 package io.github.bekkenes.eab.oppdatering
 
+import io.github.bekkenes.eab.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -61,7 +62,7 @@ class Oppdaterer(context: Context) {
                 try {
                     val info = tolk(String(hent(Oppdateringsregler.VERSJONSFIL, Oppdateringsregler.MAKS_VERSJONSFIL.toLong()), Charsets.UTF_8))
                     when {
-                        info == null -> OppdateringStatus.Feil("Fant ikke gyldig versjonsinformasjon på GitHub.")
+                        info == null -> OppdateringStatus.Feil(R.string.feil_versjonsinfo)
                         Oppdateringsregler.erNyere(BuildConfig.VERSION_CODE.toLong(), info) -> OppdateringStatus.Tilgjengelig(info)
                         else -> {
                             mappe.deleteRecursively() // gammel nedlasting trengs ikke lenger
@@ -70,7 +71,7 @@ class Oppdaterer(context: Context) {
                     }
                 } catch (e: Exception) {
                     Log.i("EAB", "Kunne ikke se etter oppdatering", e)
-                    OppdateringStatus.Feil("Fikk ikke kontakt med GitHub. Sjekk nettet og prøv igjen.")
+                    OppdateringStatus.Feil(R.string.feil_kontakt)
                 }
             }
         } finally {
@@ -121,15 +122,15 @@ class Oppdaterer(context: Context) {
                     }
                     if (!Oppdateringsregler.sammeSjekksum(info.sha256, sha.digest())) {
                         del.delete()
-                        OppdateringStatus.Feil("Nedlastingen ble ikke riktig (sjekksummen stemmer ikke). Prøv igjen.", info)
+                        OppdateringStatus.Feil(R.string.feil_sjekksum, info)
                     } else if (!del.renameTo(ferdig)) {
-                        OppdateringStatus.Feil("Kunne ikke lagre oppdateringen på telefonen.", info)
+                        OppdateringStatus.Feil(R.string.feil_lagre, info)
                     } else {
                         OppdateringStatus.Klar(info, ferdig)
                     }
                 } catch (e: Exception) {
                     Log.i("EAB", "Nedlasting av oppdatering feilet", e)
-                    OppdateringStatus.Feil("Nedlastingen stoppet. Sjekk nettet og prøv igjen.", info)
+                    OppdateringStatus.Feil(R.string.feil_nedlasting, info)
                 }
             }
         } finally {

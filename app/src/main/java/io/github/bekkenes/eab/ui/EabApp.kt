@@ -224,9 +224,9 @@ fun EabApp(vm: EabViewModel = viewModel()) {
     beskjaering?.let { (type, bilde) ->
         BeskjaerDialog(
             tittel = when (type) {
-                Bildetype.Banner -> "Tilpass firmabanner"
-                Bildetype.Logo -> "Tilpass firmalogo"
-                Bildetype.Avatar -> "Tilpass profilbilde"
+                Bildetype.Banner -> stringResource(R.string.tilpass_banner)
+                Bildetype.Logo -> stringResource(R.string.tilpass_logo)
+                Bildetype.Avatar -> stringResource(R.string.tilpass_profil)
             },
             bilde = bilde,
             forhold = type.forhold,

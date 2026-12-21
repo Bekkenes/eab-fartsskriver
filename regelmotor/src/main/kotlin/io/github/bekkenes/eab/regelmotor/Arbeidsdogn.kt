@@ -101,16 +101,16 @@ class Arbeidsdognberegning(
                     val hvileTatt = besteIVindu?.second ?: Duration.ZERO
                     // Delt hvile bare om den beste hvilen kommer etter en første del på minst 3 timer.
                     val delt = delt3 && besteIVindu != null && besteIVindu.first > delt3Indeks
-                    val (krav, alvor, tekst) = when {
-                        delt -> Triple(timer(9), Alvorlighetsgrad.deltDognhvile9(hvileTatt), "delt døgnhvile (3 t + 9 t)")
-                        reduserte < 3 -> Triple(timer(9), Alvorlighetsgrad.redusertDognhvile9(hvileTatt), "redusert døgnhvile (9 t)")
-                        else -> Triple(timer(11), Alvorlighetsgrad.dognhvile11(hvileTatt), "døgnhvile (11 t, reduksjon ikke tillatt)")
+                    val (krav, alvor, kravtype) = when {
+                        delt -> Triple(timer(9), Alvorlighetsgrad.deltDognhvile9(hvileTatt), DognhvileKrav.DELT)
+                        reduserte < 3 -> Triple(timer(9), Alvorlighetsgrad.redusertDognhvile9(hvileTatt), DognhvileKrav.REDUSERT)
+                        else -> Triple(timer(11), Alvorlighetsgrad.dognhvile11(hvileTatt), DognhvileKrav.NORMAL)
                     }
                     if (!delt && reduserte < 3) reduserte++
                     val sluttBrudd = beste?.let { blokker[it.first].start } ?: t.naa
                     brudd += Brudd(
                         regelId = REGEL, kilde = KILDE, fra = start, til = minOf(maxOf(sluttBrudd, frist), t.naa),
-                        beskrivelse = "Døgnhvile for kort: ${hvileTatt.somTekst()} innen 24 t, krav til $tekst er ${krav.somTekst()}",
+                        melding = Bruddmelding.DognhvileForKort(hvileTatt, kravtype, krav),
                         alvorlighet = alvor, avvik = krav - hvileTatt, pagaar = beste == null,
                     )
                     if (beste == null) {
@@ -129,7 +129,7 @@ class Arbeidsdognberegning(
                         if (reduserte >= 3) {
                             brudd += Brudd(
                                 regelId = REGEL, kilde = KILDE, fra = start, til = minOf(b.slutt, t.naa),
-                                beskrivelse = "Døgnhvile ${eff.somTekst()}: alle tre reduserte døgnhviler er brukt siden forrige ukehvile, krav 11t 00m",
+                                melding = Bruddmelding.DognhvileReduserteBrukt(eff),
                                 alvorlighet = Alvorlighetsgrad.dognhvile11(eff), avvik = timer(11) - eff,
                             )
                         }

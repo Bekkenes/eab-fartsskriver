@@ -8,6 +8,8 @@
  */
 package io.github.bekkenes.eab.ui.screens
 
+import io.github.bekkenes.eab.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,62 +54,59 @@ fun OppdateringDialog(
         is OppdateringStatus.Tilgjengelig -> AlertDialog(
             onDismissRequest = onLukk,
             icon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
-            title = { Text("Ny versjon tilgjengelig") },
+            title = { Text(stringResource(R.string.ny_versjon)) },
             text = {
-                Text(
-                    "Versjon ${status.info.versjonsnavn} er klar. Loggen og innstillingene dine beholdes når du oppdaterer.",
-                )
+                Text(stringResource(R.string.ny_versjon_tekst, status.info.versjonsnavn))
             },
-            confirmButton = { Button(onClick = { h.lastNed(status) }) { Text("Oppdater") } },
-            dismissButton = { TextButton(onClick = onLukk) { Text("Senere") } },
+            confirmButton = { Button(onClick = { h.lastNed(status) }) { Text(stringResource(R.string.oppdater)) } },
+            dismissButton = { TextButton(onClick = onLukk) { Text(stringResource(R.string.senere)) } },
         )
         is OppdateringStatus.LasterNed -> AlertDialog(
             onDismissRequest = onLukk,
-            title = { Text("Laster ned oppdatering") },
+            title = { Text(stringResource(R.string.laster_ned_tittel)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val p = status.prosent
                     if (p == null) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
-                        Text("Versjon ${status.info.versjonsnavn}")
+                        Text(stringResource(R.string.versjon_x, status.info.versjonsnavn))
                     } else {
                         LinearProgressIndicator(progress = { p / 100f }, modifier = Modifier.fillMaxWidth())
-                        Text("Versjon ${status.info.versjonsnavn} · $p %")
+                        Text(stringResource(R.string.versjon_prosent, status.info.versjonsnavn, p))
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = onLukk) { Text("Skjul") } },
+            confirmButton = { TextButton(onClick = onLukk) { Text(stringResource(R.string.skjul)) } },
         )
         is OppdateringStatus.Klar -> AlertDialog(
             onDismissRequest = onLukk,
-            title = { Text(if (kanInstallere) "Klar til å installere" else "Gi lov til å oppdatere") },
+            title = { Text(stringResource(if (kanInstallere) R.string.klar_installere else R.string.gi_lov_oppdatere)) },
             text = {
                 Text(
                     if (kanInstallere) {
-                        "Versjon ${status.info.versjonsnavn} er lastet ned. Android spør om du vil oppdatere appen."
+                        stringResource(R.string.klar_tekst, status.info.versjonsnavn)
                     } else {
-                        "Første gang må du gi appen lov til å installere oppdateringer. Slå på «Tillat fra denne kilden», " +
-                            "og gå tilbake hit."
+                        stringResource(R.string.tillat_kilde_tekst)
                     },
                 )
             },
             confirmButton = {
                 if (kanInstallere) {
-                    Button(onClick = { h.installer(status) }) { Text("Installer") }
+                    Button(onClick = { h.installer(status) }) { Text(stringResource(R.string.installer)) }
                 } else {
-                    Button(onClick = h.giTillatelse) { Text("Gi tillatelse") }
+                    Button(onClick = h.giTillatelse) { Text(stringResource(R.string.gi_tillatelse)) }
                 }
             },
-            dismissButton = { TextButton(onClick = onLukk) { Text("Senere") } },
+            dismissButton = { TextButton(onClick = onLukk) { Text(stringResource(R.string.senere)) } },
         )
         is OppdateringStatus.Feil -> AlertDialog(
             onDismissRequest = onLukk,
-            title = { Text("Oppdateringen stoppet") },
-            text = { Text(status.melding) },
+            title = { Text(stringResource(R.string.oppdatering_stoppet)) },
+            text = { Text(stringResource(status.melding)) },
             confirmButton = {
-                Button(onClick = { if (status.info != null) h.lastNed(status) else h.sjekk() }) { Text("Prøv igjen") }
+                Button(onClick = { if (status.info != null) h.lastNed(status) else h.sjekk() }) { Text(stringResource(R.string.prov_igjen)) }
             },
-            dismissButton = { TextButton(onClick = onLukk) { Text("Lukk") } },
+            dismissButton = { TextButton(onClick = onLukk) { Text(stringResource(R.string.lukk)) } },
         )
         else -> Unit
     }
@@ -123,36 +122,36 @@ fun OppdateringKort(
     onVis: () -> Unit,
 ) {
     Kort {
-        KortTopp("Oppdateringer", Icons.Outlined.SystemUpdate, Kjoring)
+        KortTopp(stringResource(R.string.oppdateringer), Icons.Outlined.SystemUpdate, Kjoring)
         Bryter(
-            "Se etter ny versjon",
-            "Sjekker GitHub når appen starter. Ingen data om deg sendes med.",
+            stringResource(R.string.se_etter_ny),
+            stringResource(R.string.se_etter_ny_tekst),
             sjekkVedOppstart,
             settSjekkVedOppstart,
         )
         val (tittel, tekst, farge) = when (status) {
-            OppdateringStatus.Ukjent -> Triple("Ikke sjekket ennå", null, null)
-            OppdateringStatus.Sjekker -> Triple("Ser etter oppdatering …", null, null)
-            OppdateringStatus.Nyeste -> Triple("Du har nyeste versjon", null, Hvile)
-            is OppdateringStatus.Tilgjengelig -> Triple("Ny versjon tilgjengelig", status.info.versjonsnavn, Kjoring)
+            OppdateringStatus.Ukjent -> Triple(stringResource(R.string.ikke_sjekket), null, null)
+            OppdateringStatus.Sjekker -> Triple(stringResource(R.string.ser_etter), null, null)
+            OppdateringStatus.Nyeste -> Triple(stringResource(R.string.nyeste), null, Hvile)
+            is OppdateringStatus.Tilgjengelig -> Triple(stringResource(R.string.ny_versjon), status.info.versjonsnavn, Kjoring)
             is OppdateringStatus.LasterNed -> Triple(
-                "Laster ned …",
-                status.prosent?.let { "$it %" } ?: status.info.versjonsnavn,
+                stringResource(R.string.laster_ned),
+                status.prosent?.let { stringResource(R.string.prosent, it) } ?: status.info.versjonsnavn,
                 Kjoring,
             )
-            is OppdateringStatus.Klar -> Triple("Klar til å installere", status.info.versjonsnavn, Kjoring)
-            is OppdateringStatus.Feil -> Triple("Fikk ikke sjekket", status.melding, BruddFarge)
+            is OppdateringStatus.Klar -> Triple(stringResource(R.string.klar_installere), status.info.versjonsnavn, Kjoring)
+            is OppdateringStatus.Feil -> Triple(stringResource(R.string.fikk_ikke_sjekket), stringResource(status.melding), BruddFarge)
         }
         Inforad(tittel, tekst, markering = farge) {
             when (status) {
                 is OppdateringStatus.Tilgjengelig, is OppdateringStatus.Klar, is OppdateringStatus.LasterNed ->
-                    Button(onClick = onVis) { Text(if (status is OppdateringStatus.Klar) "Installer" else "Oppdater") }
+                    Button(onClick = onVis) { Text(stringResource(if (status is OppdateringStatus.Klar) R.string.installer else R.string.oppdater)) }
                 OppdateringStatus.Sjekker -> Unit
-                else -> FilledTonalButton(onClick = h.sjekk) { Text("Sjekk nå") }
+                else -> FilledTonalButton(onClick = h.sjekk) { Text(stringResource(R.string.sjekk_naa)) }
             }
         }
         Text(
-            "Oppdateringen lastes ned fra appens side på GitHub og sjekkes før den installeres. Android spør alltid før appen oppdateres.",
+            stringResource(R.string.oppdatering_info),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

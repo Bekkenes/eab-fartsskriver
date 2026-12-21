@@ -54,11 +54,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.bekkenes.eab.R
 import io.github.bekkenes.eab.data.Bildetype
 import io.github.bekkenes.eab.data.Oppsett
 import io.github.bekkenes.eab.gps.GpsTilstand
@@ -114,7 +117,7 @@ private fun Toppkort(oppsett: Oppsett, bilder: Map<Bildetype, Bitmap?>, onTilpas
         Box(Modifier.fillMaxWidth().aspectRatio(Bildetype.Banner.forhold)) {
             val banner = bilder[Bildetype.Banner]
             if (banner != null) {
-                Image(banner.asImageBitmap(), contentDescription = "Firmabanner", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Image(banner.asImageBitmap(), contentDescription = stringResource(R.string.cd_firmabanner), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
                 Box(
                     Modifier
@@ -144,7 +147,7 @@ private fun Toppkort(oppsett: Oppsett, bilder: Map<Bildetype, Bitmap?>, onTilpas
                 Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Tilpass", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.tilpass), style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
@@ -166,19 +169,19 @@ private fun Toppkort(oppsett: Oppsett, bilder: Map<Bildetype, Bitmap?>, onTilpas
             ) {
                 val logo = bilder[Bildetype.Logo]
                 if (logo != null) {
-                    Image(logo.asImageBitmap(), contentDescription = "Firmalogo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    Image(logo.asImageBitmap(), contentDescription = stringResource(R.string.cd_firmalogo), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
                     Icon(AktivitetType.KJORING.ikon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
                 }
             }
             Column(Modifier.weight(1f).padding(start = 12.dp, top = 8.dp)) {
                 Text(
-                    oppsett.firma.ifBlank { "Mitt transportfirma" },
+                    oppsett.firma.ifBlank { stringResource(R.string.mitt_firma) },
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "Sjåfør: " + oppsett.sjafor.ifBlank { "ikke satt" },
+                    stringResource(R.string.sjafor_navn, oppsett.sjafor.ifBlank { stringResource(R.string.ikke_satt) }),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -191,15 +194,15 @@ private fun Toppkort(oppsett: Oppsett, bilder: Map<Bildetype, Bitmap?>, onTilpas
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .border(2.dp, flate, CircleShape)
-                    .clickable(onClickLabel = "Endre profilbilde", role = Role.Button, onClick = onTilpass),
+                    .clickable(onClickLabel = stringResource(R.string.endre_profilbilde), role = Role.Button, onClick = onTilpass),
                 contentAlignment = Alignment.Center,
             ) {
                 val avatar = bilder[Bildetype.Avatar]
                 if (avatar != null) {
-                    Image(avatar.asImageBitmap(), contentDescription = "Profilbilde", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    Image(avatar.asImageBitmap(), contentDescription = stringResource(R.string.cd_profilbilde), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
                     Text(
-                        initialer(oppsett.sjafor),
+                        initialer(oppsett.sjafor).ifBlank { stringResource(R.string.initialer_standard) },
                         style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -210,7 +213,7 @@ private fun Toppkort(oppsett: Oppsett, bilder: Map<Bildetype, Bitmap?>, onTilpas
 }
 
 private fun initialer(navn: String): String =
-    navn.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "SJ" }
+    navn.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
 
 // ---------- 2. Aktivitetsknapper ----------
 
@@ -221,7 +224,7 @@ private fun Modusvelger(aktiv: AktivitetType?, fri: Boolean, onVelg: (AktivitetT
     Column {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 0.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "AKTIV MODUS",
+                stringResource(R.string.aktiv_modus),
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.sp,
@@ -230,7 +233,7 @@ private fun Modusvelger(aktiv: AktivitetType?, fri: Boolean, onVelg: (AktivitetT
             )
             if (gpsAktiv) {
                 Text(
-                    "GPS" + (fart?.let { " • %.0f km/t".format(it) } ?: ""),
+                    fart?.let { stringResource(R.string.gps_fart, it) } ?: "GPS",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 8.dp),
@@ -240,13 +243,13 @@ private fun Modusvelger(aktiv: AktivitetType?, fri: Boolean, onVelg: (AktivitetT
                 Box(Modifier.size(8.dp).clip(CircleShape).background(aktiv.farge))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    (if (fri) "Ukehvile / fri" else aktiv.kortnavn) + " aktiv",
+                    stringResource(R.string.modus_aktiv, if (fri) stringResource(R.string.ukehvile_fri) else aktiv.kortnavn()),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = aktiv.farge,
                 )
             } else {
-                Text("Ingen aktivitet valgt", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.ingen_aktivitet_valgt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -268,7 +271,7 @@ private fun Modusvelger(aktiv: AktivitetType?, fri: Boolean, onVelg: (AktivitetT
                     ) {
                         Icon(type.ikon, contentDescription = null, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.height(4.dp))
-                        Text(type.kortnavn, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(type.kortnavn(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }
@@ -287,7 +290,7 @@ private fun FriKnapp(onStartFri: () -> Unit) {
     ) {
         Icon(Icons.Outlined.Weekend, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Start ukehvile / fri", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.start_ukehvile_fri), fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -312,83 +315,83 @@ private fun Hovedkort(data: Skjermdata) {
 
     when {
         aktiv == null -> {
-            merkelapp = "Neste påkrevde pause"
+            merkelapp = stringResource(R.string.neste_pause)
             stort = kjoreigjen.nedtelling()
-            etterStort = "kjøring igjen"
-            hoyreEtikett = "Ingen aktivitet"
+            etterStort = stringResource(R.string.kjoring_igjen)
+            hoyreEtikett = stringResource(R.string.ingen_aktivitet)
             hoyreVerdi = "–"
-            bunntekst = "Trykk på en aktivitet over for å starte registreringen."
+            bunntekst = stringResource(R.string.trykk_aktivitet)
         }
         aktiv == AktivitetType.HVILE && s.ukehvile.pagaende != null &&
             (data.pagaaende!!.fri || s.ukehvile.pagaende!!.blokk.hvile >= Duration.ofHours(24)) -> {
             val p = s.ukehvile.pagaende!!
             val hvilt = p.blokk.hvile
             val naa = data.naa
-            merkelapp = if (data.pagaaende!!.fri) "Ukehvile / fri pågår" else "Lang hvile pågår"
+            merkelapp = stringResource(if (data.pagaaende!!.fri) R.string.ukehvile_fri_pagar else R.string.lang_hvile_pagar)
             stort = hvilt.nedtelling()
-            etterStort = "hvilt"
+            etterStort = stringResource(R.string.hvilt)
             val neste = listOfNotNull(
-                p.godkjentRedusert?.let { it to "Redusert (24t)" },
-                p.godkjentNormal to "Normal (45t)",
-                p.godkjentMedKompensasjon?.let { it to "Med kompensasjon" },
+                p.godkjentRedusert?.let { it to stringResource(R.string.redusert_24) },
+                p.godkjentNormal to stringResource(R.string.normal_45),
+                p.godkjentMedKompensasjon?.let { it to stringResource(R.string.med_kompensasjon) },
             ).firstOrNull { it.first.isAfter(naa) }
             if (neste != null) {
-                hoyreEtikett = "${neste.second} kl."
+                hoyreEtikett = stringResource(R.string.etikett_kl, neste.second)
                 hoyreVerdi = neste.first.klokke(sone)
                 val igjen = Duration.between(naa, neste.first)
-                bunnBrikke = "${igjen.tekst()} igjen"
+                bunnBrikke = stringResource(R.string.igjen_brikke, igjen.tekst())
             } else {
-                hoyreEtikett = "Ukehvilen er"
-                hoyreVerdi = "godkjent"
+                hoyreEtikett = stringResource(R.string.ukehvilen_er)
+                hoyreVerdi = stringResource(R.string.godkjent)
             }
-            bunntekst = buildString {
-                if (p.godkjentRedusert == null) {
-                    append("Forrige ukehvile var redusert, så denne må være normal: minst 45t, ferdig ${p.godkjentNormal.tidspunkt(naa, sone)}.")
-                } else {
-                    append("Redusert 24t: ${p.godkjentRedusert!!.tidspunkt(naa, sone)}. Normal 45t: ${p.godkjentNormal.tidspunkt(naa, sone)}.")
-                    append(" Tar du redusert nå, må neste ukehvile være normal.")
-                }
-                p.godkjentMedKompensasjon?.let {
-                    append(" Med kompensasjon (${p.kompensasjon.tekst()}): ${it.tidspunkt(naa, sone)}.")
-                }
-                if (p.blokk.start.isBefore(data.pagaaende!!.start)) append(" Regnet fra ${p.blokk.start.tidspunkt(naa, sone)}.")
+            val setninger = mutableListOf<String>()
+            if (p.godkjentRedusert == null) {
+                setninger += stringResource(R.string.uke_forrige_redusert, p.godkjentNormal.tidspunkt(naa, sone))
+            } else {
+                setninger += stringResource(R.string.uke_redusert_normal, p.godkjentRedusert!!.tidspunkt(naa, sone), p.godkjentNormal.tidspunkt(naa, sone))
+                setninger += stringResource(R.string.uke_tar_redusert)
             }
+            p.godkjentMedKompensasjon?.let {
+                setninger += stringResource(R.string.uke_med_kompensasjon, p.kompensasjon.tekst(), it.tidspunkt(naa, sone))
+            }
+            if (p.blokk.start.isBefore(data.pagaaende!!.start)) setninger += stringResource(R.string.regnet_fra, p.blokk.start.tidspunkt(naa, sone))
+            bunntekst = setninger.joinToString(" ")
         }
         aktiv == AktivitetType.HVILE -> {
             val start = data.pagaaende!!.start
             val hvilt = Duration.between(start, data.naa)
             val trengs = s.pause.nestePause
-            merkelapp = "Pause pågår"
+            merkelapp = stringResource(R.string.pause_pagar)
             stort = hvilt.nedtelling()
-            etterStort = "hvilt"
+            etterStort = stringResource(R.string.hvilt)
             if (s.pause.kjortSidenPause.isZero) {
-                hoyreEtikett = "Pausen er"
-                hoyreVerdi = "godkjent"
-                bunntekst = "Du kan kjøre ${kjoreigjen.tekst()} før neste pause."
+                hoyreEtikett = stringResource(R.string.pausen_er)
+                hoyreVerdi = stringResource(R.string.godkjent)
+                bunntekst = stringResource(R.string.kan_kjore, kjoreigjen.tekst())
             } else {
                 val ferdig = start.plus(trengs)
-                hoyreEtikett = "Godkjent kl."
+                hoyreEtikett = stringResource(R.string.godkjent_kl)
                 hoyreVerdi = ferdig.klokke(sone)
-                bunntekst = if (s.pause.forsteDelTatt) "Fullfører delt pause (15 min tatt, ${trengs.toMinutes()} min nå)" else "Pause på ${trengs.toMinutes()} min nullstiller 4t 30m"
+                bunntekst = if (s.pause.forsteDelTatt) stringResource(R.string.fullforer_delt, trengs.toMinutes()) else stringResource(R.string.pause_nullstiller, trengs.toMinutes())
                 val igjen = Duration.between(data.naa, ferdig)
-                if (!igjen.isNegative) bunnBrikke = "${igjen.toMinutes() + 1} min igjen"
+                if (!igjen.isNegative) bunnBrikke = stringResource(R.string.min_igjen, igjen.toMinutes() + 1)
             }
         }
         else -> {
             val styrtAvKjoring = aktiv == AktivitetType.KJORING || aktiv == AktivitetType.DISPONIBEL || kjoreigjen <= arbeidIgjen
             val igjen = if (styrtAvKjoring) kjoreigjen else arbeidIgjen
             advarsel = igjen.isNegative
-            merkelapp = if (advarsel) "Pause skulle vært tatt" else "Neste påkrevde pause"
+            merkelapp = stringResource(if (advarsel) R.string.pause_skulle_vaert else R.string.neste_pause)
             stort = (if (advarsel) "+" else "") + igjen.nedtelling()
-            etterStort = if (advarsel) "over grensen" else "gjenstår"
-            hoyreEtikett = "Pause senest kl."
+            etterStort = stringResource(if (advarsel) R.string.over_grensen else R.string.gjenstar)
+            hoyreEtikett = stringResource(R.string.pause_senest_kl)
             hoyreVerdi = if (aktiv == AktivitetType.DISPONIBEL) "–" else data.naa.plus(igjen).truncatedTo(ChronoUnit.MINUTES).klokke(sone)
             bunntekst = when {
-                aktiv == AktivitetType.DISPONIBEL -> "Disponibel tid teller ikke som kjøretid eller pause"
-                styrtAvKjoring -> "Styrt av 4t 30m kjøretid (${s.pause.kjortSidenPause.tekst()} kjørt)"
-                else -> "Styrt av 6t arbeidstid, FATS (${s.arbeidstid.sammenhengendeArbeid.tekst()} jobbet)"
+                aktiv == AktivitetType.DISPONIBEL -> stringResource(R.string.disponibel_teller_ikke)
+                styrtAvKjoring -> stringResource(R.string.styrt_kjoring, s.pause.kjortSidenPause.tekst())
+                else -> stringResource(R.string.styrt_arbeid, s.arbeidstid.sammenhengendeArbeid.tekst())
             }
-            if (!advarsel && igjen <= Duration.ofMinutes(30)) bunnBrikke = "${igjen.toMinutes()} min gjenstår"
+            if (!advarsel && igjen <= Duration.ofMinutes(30)) bunnBrikke = stringResource(R.string.min_gjenstar, igjen.toMinutes())
         }
     }
 
@@ -443,16 +446,16 @@ private fun KjoretidKort(data: Skjermdata) {
     val d = data.sammendrag.dagligKjoretid
     val u = data.sammendrag.ukentligKjoretid
     Kort {
-        KortTopp("Kjøretid", Icons.Outlined.Schedule, Kjoring, undertittel = "EU 561/2006 art. 6") {
-            Brikke("10t-dager: ${d.tiTimersdagerBrukt} av 2 brukt", if (d.tiTimersdagerBrukt >= 2) Arbeid else MaterialTheme.colorScheme.primary)
+        KortTopp(stringResource(R.string.kjoretid), Icons.Outlined.Schedule, Kjoring, undertittel = stringResource(R.string.kjoretid_kilde)) {
+            Brikke(stringResource(R.string.ti_timer_brukt, d.tiTimersdagerBrukt), if (d.tiTimersdagerBrukt >= 2) Arbeid else MaterialTheme.colorScheme.primary)
         }
-        Fremdrift("Daglig kjøretid", d.kjortIDag, d.grense, Kjoring)
-        Fremdrift("Ukentlig kjøretid", u.kjortDenneUken, u.ukegrense, Hvile)
-        Fremdrift("2-ukers kjøretid", u.kjortToUker, u.toUkersgrense, Disponibel)
+        Fremdrift(stringResource(R.string.daglig_kjoretid), d.kjortIDag, d.grense, Kjoring)
+        Fremdrift(stringResource(R.string.ukentlig_kjoretid), u.kjortDenneUken, u.ukegrense, Hvile)
+        Fremdrift(stringResource(R.string.to_ukers_kjoretid), u.kjortToUker, u.toUkersgrense, Disponibel)
         val igjen = if (d.kanUtvides && d.gjenstaaendeMedUtvidelse > d.gjenstaaende) {
-            "Igjen i dag: ${d.gjenstaaende.tekst()} (${d.gjenstaaendeMedUtvidelse.tekst()} med 10t-dag)"
+            stringResource(R.string.igjen_idag_utvidet, d.gjenstaaende.tekst(), d.gjenstaaendeMedUtvidelse.tekst())
         } else {
-            "Igjen i dag: ${d.gjenstaaende.tekst()}"
+            stringResource(R.string.igjen_idag, d.gjenstaaende.tekst())
         }
         Text(igjen, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -465,30 +468,30 @@ private fun ArbeidstidKort(data: Skjermdata) {
     val a = data.sammendrag.arbeidstid
     val inn = Innstillinger()
     Kort {
-        KortTopp("Arbeidstid (FATS)", Icons.Outlined.Work, Disponibel) {
+        KortTopp(stringResource(R.string.arbeidstid_fats), Icons.Outlined.Work, Disponibel) {
             Brikke(
-                "Nattarbeid: " + if (a.nattarbeid) "Ja" else "Nei",
+                stringResource(if (a.nattarbeid) R.string.nattarbeid_ja else R.string.nattarbeid_nei),
                 if (a.nattarbeid) Arbeid else MaterialTheme.colorScheme.onSurfaceVariant,
                 fet = a.nattarbeid,
             )
         }
-        Fremdrift("Sammenhengende arbeid (maks ${a.sammenhengendeGrense.tekst()})", a.sammenhengendeArbeid, a.sammenhengendeGrense, Disponibel)
+        Fremdrift(stringResource(R.string.sammenhengende_arbeid, a.sammenhengendeGrense.tekst()), a.sammenhengendeArbeid, a.sammenhengendeGrense, Disponibel)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Nokkeltall(
-                "Arbeidstid i dag", a.arbeidIDag.tekst(), Modifier.weight(1f),
+                stringResource(R.string.arbeidstid_idag), a.arbeidIDag.tekst(), Modifier.weight(1f),
                 grense = if (a.nattarbeid) a.nattgrense.tekst() else null,
             )
-            Nokkeltall("Pauser i dag", a.pauseIDag.tekst(), Modifier.weight(1f), grense = a.pauseKrav.tekst())
+            Nokkeltall(stringResource(R.string.pauser_idag), a.pauseIDag.tekst(), Modifier.weight(1f), grense = a.pauseKrav.tekst())
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Nokkeltall("Denne uken", a.arbeidDenneUken.tekst(), Modifier.weight(1f), grense = a.ukegrense.tekst())
-            Nokkeltall("Snitt 16 uker", a.snitt16Uker.tekst(), Modifier.weight(1f), grense = a.snittgrense.tekst())
+            Nokkeltall(stringResource(R.string.denne_uken), a.arbeidDenneUken.tekst(), Modifier.weight(1f), grense = a.ukegrense.tekst())
+            Nokkeltall(stringResource(R.string.snitt_16_uker), a.snitt16Uker.tekst(), Modifier.weight(1f), grense = a.snittgrense.tekst())
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant))
             Spacer(Modifier.width(6.dp))
             Text(
-                "Ved arbeid mellom ${inn.nattStart} og ${inn.nattSlutt} gjelder maks 10t arbeidstid per 24t (FATS § 12).",
+                stringResource(R.string.nattarbeid_info, inn.nattStart.toString(), inn.nattSlutt.toString()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -506,39 +509,38 @@ private fun HvileKort(data: Skjermdata) {
     val dogn = s.dognhvile
     val uke = s.ukehvile
     Kort {
-        val tatt = if (p.forsteDelTatt) "15m / 45m tatt" else if (p.kjortSidenPause.isZero) "Pause tatt" else "0m / 45m tatt"
-        KortTopp("Pauser og hviletid", Icons.Outlined.Coffee, Hvile) {
+        val tatt = stringResource(if (p.forsteDelTatt) R.string.tatt_15_45 else if (p.kjortSidenPause.isZero) R.string.pause_tatt else R.string.tatt_0_45)
+        KortTopp(stringResource(R.string.pauser_hviletid), Icons.Outlined.Coffee, Hvile) {
             Text(tatt, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = Hvile)
         }
         Inforad(
-            "Pause etter 4t 30m kjøring",
-            if (p.forsteDelTatt) "15 min tatt • 30 min gjenstår" else "45 min, eller delt 15 + 30 min",
+            stringResource(R.string.pause_etter_430),
+            stringResource(if (p.forsteDelTatt) R.string.delt_15_tatt else R.string.pause_45_eller_delt),
         ) {
-            if (p.forsteDelTatt) Brikke("Delt", Hvile)
+            if (p.forsteDelTatt) Brikke(stringResource(R.string.delt), Hvile)
         }
         val dognTekst = when {
-            dogn.pagaaendeHvile != null -> "Hviler nå: ${dogn.pagaaendeHvile!!.hvile.tekst()}"
+            dogn.pagaaendeHvile != null -> stringResource(R.string.hviler_naa, dogn.pagaaendeHvile!!.hvile.tekst())
             dogn.senestNormal != null && dogn.senestRedusert != null ->
-                "Senest ${dogn.senestNormal!!.tidspunkt(data.naa, sone)} (11t) / ${dogn.senestRedusert!!.klokke(sone)} (9t)"
-            dogn.senestNormal != null -> "Senest ${dogn.senestNormal!!.tidspunkt(data.naa, sone)} (11t)"
-            else -> "Starter når du begynner å jobbe"
+                stringResource(R.string.senest_11_9, dogn.senestNormal!!.tidspunkt(data.naa, sone), dogn.senestRedusert!!.klokke(sone))
+            dogn.senestNormal != null -> stringResource(R.string.senest_11, dogn.senestNormal!!.tidspunkt(data.naa, sone))
+            else -> stringResource(R.string.starter_naar_jobb)
         }
-        Inforad("Neste døgnhvile", dognTekst) {
-            Brikke("9t: ${dogn.reduserteBrukt}/${dogn.maksReduserte} brukt", MaterialTheme.colorScheme.primary)
+        Inforad(stringResource(R.string.neste_dognhvile), dognTekst) {
+            Brikke(stringResource(R.string.ni_timer_brukt, dogn.reduserteBrukt, dogn.maksReduserte), MaterialTheme.colorScheme.primary)
         }
-        val ukeTekst = buildString {
-            append(if (uke.kreverNormal) "Normal 45t påkrevd (forrige var redusert)" else "45t, eller redusert 24t")
-            uke.senestStart?.let { append(" • senest ${it.tidspunkt(data.naa, sone)}") }
-        }
-        Inforad("Neste ukehvile", ukeTekst) {
+        val ukeTekst = listOfNotNull(
+            stringResource(if (uke.kreverNormal) R.string.normal_45_pakrevd else R.string.uke_45_eller_24),
+            uke.senestStart?.let { stringResource(R.string.senest_punkt, it.tidspunkt(data.naa, sone)) },
+        ).joinToString(" ")
+        Inforad(stringResource(R.string.neste_ukehvile), ukeTekst) {
             uke.senestStart?.let { t ->
                 val dager = Duration.between(data.naa, t).toDays()
                 Text(
                     when {
-                        t.isBefore(data.naa) -> "Forfalt"
-                        dager == 0L -> "I dag"
-                        dager == 1L -> "Om 1 dag"
-                        else -> "Om $dager dager"
+                        t.isBefore(data.naa) -> stringResource(R.string.forfalt)
+                        dager == 0L -> stringResource(R.string.i_dag)
+                        else -> pluralStringResource(R.plurals.om_dager, dager.toInt(), dager.toInt())
                     },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
@@ -548,22 +550,22 @@ private fun HvileKort(data: Skjermdata) {
         uke.sisteNormal?.let { n ->
             val dager = Duration.between(n.blokk.slutt, data.naa).toDays()
             Inforad(
-                "Siste normale ukehvile (45t)",
-                "Sluttet ${n.blokk.slutt.tidspunkt(data.naa, sone)} • " + when (dager) {
-                    0L -> "i dag"
-                    1L -> "for 1 dag siden"
-                    else -> "for $dager dager siden"
-                },
+                stringResource(R.string.siste_normale_ukehvile),
+                stringResource(
+                    R.string.sluttet_naar,
+                    n.blokk.slutt.tidspunkt(data.naa, sone),
+                    if (dager == 0L) stringResource(R.string.i_dag_liten) else pluralStringResource(R.plurals.dager_siden, dager.toInt(), dager.toInt()),
+                ),
             )
         }
         uke.apneKompensasjoner.forEach { k ->
             Inforad(
-                "Kompensasjon for redusert ukehvile",
-                "${k.timer.tekst()} må tas samlet innen ${k.frist.tidspunkt(data.naa, sone)}",
+                stringResource(R.string.kompensasjon_tittel),
+                stringResource(R.string.kompensasjon_tekst, k.timer.tekst(), k.frist.tidspunkt(data.naa, sone)),
             )
         }
         Text(
-            "I to påfølgende uker må minst én ukehvile være normal (45t). Normal ukehvile skal ikke tas i bilen.",
+            stringResource(R.string.to_uker_info),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -579,17 +581,17 @@ private fun BruddKort(data: Skjermdata, onArt12: () -> Unit) {
     Kort(kantfarge = if (harBrudd) BruddFarge.copy(alpha = 0.35f) else null) {
         val antall = brudd.groupingBy { it.alvorlighetKode() }.eachCount()
         KortTopp(
-            "Brudd (siste 28 dager)",
+            stringResource(R.string.brudd_28),
             Icons.Outlined.Warning,
             if (harBrudd) BruddFarge else Hvile,
-            undertittel = when (brudd.size) {
-                0 -> "Ingen brudd registrert"
-                1 -> "1 brudd registrert"
-                else -> "${brudd.size} brudd registrert"
+            undertittel = if (brudd.isEmpty()) {
+                stringResource(R.string.ingen_brudd)
+            } else {
+                pluralStringResource(R.plurals.brudd_registrert, brudd.size, brudd.size)
             },
         ) {
             if (!harBrudd) {
-                Brikke("OK", Hvile)
+                Brikke(stringResource(R.string.ok), Hvile)
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     val rekkefolge = Alvorlighet.entries.map { it.kode } + "FATS"
@@ -613,21 +615,21 @@ private fun BruddKort(data: Skjermdata, onArt12: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val dato = b.til.atZone(data.tidssone).toLocalDate().kort()
                     Text(
-                        "$dato • ${b.kilde}" + if (b.pagaar) " • pågår" else "",
+                        listOfNotNull(dato, b.kildeTekst(), if (b.pagaar) stringResource(R.string.pagar) else null).joinToString(" • "),
                         style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
                     Brikke(b.alvorlighetKode(), b.alvorlighet.farge())
                 }
-                Text(b.beskrivelse, style = MaterialTheme.typography.bodySmall)
+                Text(b.tekst(), style = MaterialTheme.typography.bodySmall)
                 Text(
-                    "Avvik: ${b.avvik.tekst()}" + (b.alvorlighet?.let { " • ${it.navn}" } ?: ""),
+                    listOfNotNull(stringResource(R.string.avvik, b.avvik.tekst()), b.alvorlighet?.visningsnavn()).joinToString(" • "),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 b.art12Merknad?.let {
                     Text(
-                        "Merknad: $it",
+                        stringResource(R.string.merknad, it),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -635,17 +637,17 @@ private fun BruddKort(data: Skjermdata, onArt12: () -> Unit) {
             }
         }
         if (brudd.size > 10) {
-            Text("… og ${brudd.size - 10} til. Se Logg for alle dager.", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.og_flere, brudd.size - 10), style = MaterialTheme.typography.labelSmall)
         }
         Text(
-            "Koder etter EU 2016/403: MI (mindre alvorlig), SI (alvorlig), VSI (svært alvorlig), MSI (mest alvorlig). FATS-brudd har ingen kode.",
+            stringResource(R.string.koder_info),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Button(onClick = onArt12, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Legg til artikkel 12-merknad (unntak)")
+            Text(stringResource(R.string.legg_til_art12))
         }
     }
 }

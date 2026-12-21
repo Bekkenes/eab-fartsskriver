@@ -56,7 +56,7 @@ class ArbeidstidRegel : Regel<ArbeidstidResultat> {
         fun avslutt(pagaar: Boolean) {
             if (arbeid > seks) brudd += Brudd(
                 "FATS-15", "FATS § 15", fra!!, sisteArbeid!!,
-                "Arbeid ${arbeid.somTekst()} uten pause (pause senest etter 6t 00m)",
+                Bruddmelding.ArbeidUtenPause(arbeid),
                 null, arbeid - seks, pagaar,
             )
         }
@@ -96,7 +96,7 @@ class ArbeidstidRegel : Regel<ArbeidstidResultat> {
             if (avsluttet && pauser < krav) {
                 brudd += Brudd(
                     "FATS-15", "FATS § 15", d.start, slutt,
-                    "Pauser ${pauser.somTekst()} ved ${a.somTekst()} arbeid (krav ${krav.somTekst()})",
+                    Bruddmelding.ForLitePause(pauser, a, krav),
                     null, krav - pauser,
                 )
             }
@@ -105,7 +105,7 @@ class ArbeidstidRegel : Regel<ArbeidstidResultat> {
             if (natt && a > timer(10)) {
                 brudd += Brudd(
                     "FATS-12", "FATS § 12", d.start, slutt,
-                    "Nattarbeid: arbeidstid ${a.somTekst()} i arbeidsdøgnet (maks 10t 00m)",
+                    Bruddmelding.Nattarbeid(a),
                     null, a - timer(10), pagaar = !avsluttet && tidslinje.naavaerende?.erArbeid == true,
                 )
             }
@@ -119,7 +119,7 @@ class ArbeidstidRegel : Regel<ArbeidstidResultat> {
         for ((u, a) in uker) {
             if (a > timer(60)) brudd += Brudd(
                 "FATS-13", "FATS § 13", u, minOf(tidslinje.nesteUke(u), naa),
-                "Arbeidstid ${a.somTekst()} i uken (maks 60t 00m)", null, a - timer(60),
+                Bruddmelding.UkentligArbeid(a), null, a - timer(60),
             )
         }
         val naaUke = tidslinje.ukestart(naa)
