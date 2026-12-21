@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Ingen nettverkstilgang: alle data lagres kun lokalt på telefonen. -->
+    <!-- Alle data lagres kun lokalt på telefonen. Nettilgang finnes bare i GitHub-varianten,
+         til oppdatering (se src/github/AndroidManifest.xml). -->
 
     <!-- Forhåndsvarsel før pause -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

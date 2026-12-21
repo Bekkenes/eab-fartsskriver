@@ -12,8 +12,21 @@ android {
         applicationId = "io.github.bekkenes.eab"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        // GitHub Actions setter byggnummeret, slik at hvert bygg får en høyere versionCode
+        // og appen kan se at det finnes en nyere versjon. Lokale bygg får fast nummer.
+        val byggnummer = providers.gradleProperty("eab.byggnummer").orNull?.toIntOrNull()
+        versionCode = byggnummer ?: 4
+        versionName = "0.3.0" + (byggnummer?.let { "-bygg.$it" } ?: "")
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // «github»: lastes ned fra GitHub/eabapp.no og kan oppdatere seg selv.
+    // «fdroid»: uten oppdatering i appen og uten nettilgang, til en eventuell F-Droid-versjon senere.
+    flavorDimensions += "kanal"
+    productFlavors {
+        create("github") { dimension = "kanal" }
+        create("fdroid") { dimension = "kanal" }
     }
 
     // Fast debug-nøkkel i repoet, slik at nye testbygg kan installeres over
@@ -42,6 +55,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -66,4 +80,11 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
 
     testImplementation(libs.junit)
+
+    // Skjermbilder til nettsiden (kjøres på emulator i GitHub Actions)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }
