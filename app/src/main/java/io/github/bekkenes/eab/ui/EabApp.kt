@@ -155,6 +155,7 @@ fun EabApp(vm: EabViewModel = viewModel()) {
                         settSjafor = { vm.settSjafor(it) },
                         settForhaandsvarsel = { vm.settForhaandsvarsel(it) },
                         settAutoGps = { vm.settAutoGps(it) },
+                        settFats = { vm.settFats(it) },
                         velgBilde = { type, uri -> vm.velgBilde(type, uri) },
                         fjernBilder = { vm.fjernBilder() },
                     ),

@@ -224,6 +224,9 @@
     <string name="gps_info">Knappene på forsiden overstyrer alltid. Velger du pause eller hvile mens bilen er i fart, for eksempel på ferge, bytter appen ikke tilbake før bilen har stått stille. Bare farten brukes. Posisjonen lagres ikke og forlater aldri telefonen.</string>
     <string name="gps_status_folger">Status: følger farten</string>
     <string name="gps_status_starter">Status: starter …</string>
+    <string name="fats_tittel">Norsk arbeidstid (FATS)</string>
+    <string name="fats_bryter">Bruk FATS</string>
+    <string name="fats_tekst">FATS er den norske forskriften om arbeidstid for sjåfører og gjelder arbeid i Norge. Slå den av hvis du ikke jobber i Norge. EU-reglene om kjøre- og hviletid gjelder uansett.</string>
     <string name="sprak">Språk</string>
     <string name="sprak_nb">Norsk (bokmål)</string>
     <string name="sprak_en">English</string>

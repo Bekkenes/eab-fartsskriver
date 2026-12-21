@@ -47,6 +47,8 @@ data class Oppsett(
     val autoGps: Boolean = false,
     /** Se etter ny versjon på GitHub når appen starter (bare i GitHub-versjonen). */
     val sjekkOppdatering: Boolean = true,
+    /** De norske arbeidstidsreglene (FATS). Kan slås av av sjåfører som ikke jobber i Norge. */
+    val fats: Boolean = true,
     /** Endres hver gang et bilde byttes, slik at skjermen laster bildene på nytt. */
     val bildeversjon: Long = 0,
 )
@@ -61,6 +63,7 @@ class OppsettLager(private val context: Context) {
         val autoGps = booleanPreferencesKey("auto_gps")
         val sjekkOppdatering = booleanPreferencesKey("sjekk_oppdatering")
         val bildeversjon = longPreferencesKey("bildeversjon")
+        val fats = booleanPreferencesKey("fats")
     }
 
     val oppsett: Flow<Oppsett> = context.oppsettStore.data.map { p ->
@@ -70,6 +73,7 @@ class OppsettLager(private val context: Context) {
             forhaandsvarsel = p[N.forhaandsvarsel] ?: true,
             autoGps = p[N.autoGps] ?: false,
             sjekkOppdatering = p[N.sjekkOppdatering] ?: true,
+            fats = p[N.fats] ?: true,
             bildeversjon = p[N.bildeversjon] ?: 0L,
         )
     }
@@ -79,6 +83,7 @@ class OppsettLager(private val context: Context) {
     suspend fun settForhaandsvarsel(v: Boolean) = context.oppsettStore.edit { it[N.forhaandsvarsel] = v }
     suspend fun settAutoGps(v: Boolean) = context.oppsettStore.edit { it[N.autoGps] = v }
     suspend fun settSjekkOppdatering(v: Boolean) = context.oppsettStore.edit { it[N.sjekkOppdatering] = v }
+    suspend fun settFats(v: Boolean) = context.oppsettStore.edit { it[N.fats] = v }
 
     private fun bildefil(type: Bildetype) = File(context.filesDir, type.filnavn)
 

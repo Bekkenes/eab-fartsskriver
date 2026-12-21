@@ -225,6 +225,9 @@
     <string name="gps_info">The buttons on the home screen always take priority. If you choose break or rest while the vehicle is moving, for example on a ferry, the app does not switch back until the vehicle has stopped. Only the speed is used. Your location is not stored and never leaves the phone.</string>
     <string name="gps_status_folger">Status: following speed</string>
     <string name="gps_status_starter">Status: starting …</string>
+    <string name="fats_tittel">Norwegian working time (FATS)</string>
+    <string name="fats_bryter">Use FATS</string>
+    <string name="fats_tekst">FATS is the Norwegian regulation on working time for drivers and applies to work done in Norway. Turn it off if you do not work in Norway. The EU rules on driving and rest times apply either way.</string>
     <string name="sprak">Language</string>
     <string name="sprak_nb">Norsk (bokmål)</string>
     <string name="sprak_en">English</string>
