@@ -12,17 +12,22 @@ android {
         applicationId = "io.github.bekkenes.eab"
         minSdk = 26
         targetSdk = 36
-        // GitHub Actions setter byggnummeret, slik at hvert bygg får en høyere versionCode
-        // og appen kan se at det finnes en nyere versjon. Lokale bygg får fast nummer.
-        val byggnummer = providers.gradleProperty("eab.byggnummer").orNull?.toIntOrNull()
-        versionCode = byggnummer ?: 4
-        versionName = "0.3.0" + (byggnummer?.let { "-bygg.$it" } ?: "")
+        // Versjonen for utgivelser (F-Droid leser disse to linjene).
+        versionCode = 4
+        versionName = "0.3.0"
+
+        // GitHub Actions setter byggnummeret, slik at hvert testbygg får en høyere versionCode
+        // og appen kan se at det finnes en nyere versjon.
+        providers.gradleProperty("eab.byggnummer").orNull?.toIntOrNull()?.let { byggnummer ->
+            versionCode = byggnummer
+            versionName = "$versionName-bygg.$byggnummer"
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // «github»: lastes ned fra GitHub/eabapp.no og kan oppdatere seg selv.
-    // «fdroid»: uten oppdatering i appen og uten nettilgang, til en eventuell F-Droid-versjon senere.
+    // «fdroid»: uten oppdatering i appen og uten nettilgang. Det er denne F-Droid bygger.
     flavorDimensions += "kanal"
     productFlavors {
         create("github") { dimension = "kanal" }
@@ -38,6 +43,12 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+    }
+
+    // F-Droid ber om at Google-signerte avhengighetsdata ikke legges i APK-en.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildTypes {

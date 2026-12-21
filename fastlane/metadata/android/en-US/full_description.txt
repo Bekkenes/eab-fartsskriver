@@ -1,0 +1,31 @@
+Free app for truck drivers who want to keep track of driving and rest time under EU Regulation 561/2006, and working time under the Norwegian working time rules for drivers (FATS). The app is in Norwegian.
+
+You log what you are doing with four buttons: Driving, Work, Availability and Break / rest. The app works out the rest.
+
+<b>Overview</b>
+<ul>
+<li>Countdown to your next required break (4 h 30 min driving or 6 h work)</li>
+<li>Driving time for the day, the week and two weeks</li>
+<li>Working time under FATS, including night work</li>
+<li>Daily and weekly rest, including the rule for two consecutive weeks</li>
+<li>Infringements over the last 28 days, with room for an Article 12 note</li>
+</ul>
+
+<b>Log</b>
+A 00–24 timeline for each day, events you can adjust or delete, and 28 days of history.
+
+<b>Rules</b>
+A searchable summary of the rules, and which version of the rules the app uses.
+
+<b>Alerts</b>
+Warnings 30 and 15 minutes before you need to take a break.
+
+<b>Automatic with GPS (optional)</b>
+The app switches to Driving once the truck has been moving for a short while, and asks whether you are working or on a break once it has stopped. It never guesses, and the buttons always win. Only the speed is used. Your location is not stored and never leaves the phone.
+
+<b>Privacy</b>
+No ads, no tracking and no account. Everything is stored on the phone only. The F-Droid version has no internet access.
+
+The app is an aid and does not replace the tachograph in the truck. The tachograph and the regulations always apply. The app does not read the driver card.
+
+EAB are the initials of Evald Atle Bekkenes, who worked for many years in the transport industry. The app is made in his memory.
