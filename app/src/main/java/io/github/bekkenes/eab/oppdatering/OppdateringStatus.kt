@@ -8,8 +8,6 @@
  */
 package io.github.bekkenes.eab.oppdatering
 
-import java.io.File
-
 /** Hvor langt oppdateringen har kommet. */
 sealed interface OppdateringStatus {
     /** Ikke sjekket ennå. */
@@ -22,12 +20,5 @@ sealed interface OppdateringStatus {
 
     data class Tilgjengelig(val info: Versjonsinfo) : OppdateringStatus
 
-    /** [prosent] er `null` når størrelsen er ukjent. */
-    data class LasterNed(val info: Versjonsinfo, val prosent: Int?) : OppdateringStatus
-
-    /** APK-en er lastet ned, sjekksummen stemmer, og den er klar til å installeres. */
-    data class Klar(val info: Versjonsinfo, val fil: File) : OppdateringStatus
-
-    /** [info] er satt når feilen kom under nedlastingen, slik at sjåføren kan prøve igjen. */
-    data class Feil(val melding: String, val info: Versjonsinfo? = null) : OppdateringStatus
+    data class Feil(val melding: String) : OppdateringStatus
 }

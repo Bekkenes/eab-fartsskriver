@@ -42,12 +42,11 @@ Valgfritt kan **Automatisk med GPS** slås på under Oppsett. Da bytter appen ti
 | Alarmer og påminnelser | Så varslene kommer på minuttet (valgfritt) |
 | Posisjon (kun når GPS-automatikk er på) | For å lese farten. Lagres ikke |
 | Forgrunnstjeneste | Holder GPS-automatikken i gang mens skjermen er av |
-| Internett (bare GitHub-versjonen) | Se etter og laste ned ny versjon fra GitHub. Ingen data sendes med |
-| Installere apper (bare GitHub-versjonen) | Så Android kan spørre om å installere oppdateringen |
+| Internett (bare GitHub-versjonen) | Se etter ny versjon på GitHub. Ingen data sendes med |
 
-Nettet brukes bare til oppdateringen: appen henter `versjon.json` fra utgivelsen `utvikling` på GitHub, og laster ned APK-en hvis sjåføren vil oppdatere. APK-en sjekkes mot SHA-256-summen i `versjon.json` før den installeres. Sjekken kan slås av under Oppsett.
+Nettet brukes bare til oppdateringssjekken: appen henter `versjon.json` fra utgivelsen `utvikling` på GitHub. Er det en nyere versjon, åpner «Oppdater» nedlastingen av APK-en i nettleseren, og Android installerer den derfra. Appen har ikke tillatelse til å installere apper selv, fordi Google Play Protect blokkerer apper som har det. Sjekken kan slås av under Oppsett.
 
-Appen har to varianter: `github` (med oppdatering i appen) og `fdroid` (uten oppdatering, uten nettilgang og uten tillatelse til å installere apper). Det er `fdroid`-varianten F-Droid bygger. Beskrivelser, ikon og skjermbilder til F-Droid ligger i `fastlane/metadata/android/`.
+Appen har to varianter: `github` (med oppdatering i appen) og `fdroid` (uten oppdateringssjekk og uten nettilgang). Det er `fdroid`-varianten F-Droid bygger. Beskrivelser, ikon og skjermbilder til F-Droid ligger i `fastlane/metadata/android/`.
 
 Data lagres i appens private mappe: aktivitetene i `aktiviteter.json`, innstillingene med DataStore og bildene som filer. Sikkerhetskopiering er slått av.
 
