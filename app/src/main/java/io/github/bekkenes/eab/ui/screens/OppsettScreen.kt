@@ -17,6 +17,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,7 +64,13 @@ class OppsettHandlinger(
 )
 
 @Composable
-fun OppsettScreen(oppsett: Oppsett, h: OppsettHandlinger, modifier: Modifier = Modifier) {
+fun OppsettScreen(
+    oppsett: Oppsett,
+    h: OppsettHandlinger,
+    modifier: Modifier = Modifier,
+    /** Kort som vises over «Om appen», for eksempel oppdateringer. */
+    ekstra: @Composable ColumnScope.() -> Unit = {},
+) {
     val context = LocalContext.current
     FaneSide(modifier, "Oppsett og profil", "Tilpass forsiden, varsler og automatikk") {
         // Firma og sjåfør
@@ -181,6 +188,8 @@ fun OppsettScreen(oppsett: Oppsett, h: OppsettHandlinger, modifier: Modifier = M
             melding?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = BruddFarge) }
         }
 
+        ekstra()
+
         // Om appen
         Kort {
             KortTopp("Om appen", Icons.Outlined.Favorite, Hvile)
@@ -194,7 +203,8 @@ fun OppsettScreen(oppsett: Oppsett, h: OppsettHandlinger, modifier: Modifier = M
                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             )
             Text(
-                "100 % gratis og åpen kildekode (GPLv3). Ingen reklame, ingen sporing og ingen konto. Alle data lagres bare på telefonen.",
+                "100 % gratis og åpen kildekode (GPLv3). Ingen reklame, ingen sporing og ingen konto. Alle data lagres bare på telefonen. " +
+                    "Kildekoden ligger på github.com/Bekkenes/eab-fartsskriver.",
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
@@ -224,7 +234,7 @@ private fun Bildevalg(tittel: String, tekst: String, type: Bildetype, h: Oppsett
 }
 
 @Composable
-private fun Bryter(tittel: String, tekst: String, paa: Boolean, onEndre: (Boolean) -> Unit) {
+internal fun Bryter(tittel: String, tekst: String, paa: Boolean, onEndre: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(tittel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)

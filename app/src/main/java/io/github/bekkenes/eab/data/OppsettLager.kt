@@ -45,6 +45,8 @@ data class Oppsett(
     val sjafor: String = "",
     val forhaandsvarsel: Boolean = true,
     val autoGps: Boolean = false,
+    /** Se etter ny versjon på GitHub når appen starter (bare i GitHub-versjonen). */
+    val sjekkOppdatering: Boolean = true,
     /** Endres hver gang et bilde byttes, slik at skjermen laster bildene på nytt. */
     val bildeversjon: Long = 0,
 )
@@ -57,6 +59,7 @@ class OppsettLager(private val context: Context) {
         val sjafor = stringPreferencesKey("sjafor")
         val forhaandsvarsel = booleanPreferencesKey("forhaandsvarsel")
         val autoGps = booleanPreferencesKey("auto_gps")
+        val sjekkOppdatering = booleanPreferencesKey("sjekk_oppdatering")
         val bildeversjon = longPreferencesKey("bildeversjon")
     }
 
@@ -66,6 +69,7 @@ class OppsettLager(private val context: Context) {
             sjafor = p[N.sjafor] ?: "",
             forhaandsvarsel = p[N.forhaandsvarsel] ?: true,
             autoGps = p[N.autoGps] ?: false,
+            sjekkOppdatering = p[N.sjekkOppdatering] ?: true,
             bildeversjon = p[N.bildeversjon] ?: 0L,
         )
     }
@@ -74,6 +78,7 @@ class OppsettLager(private val context: Context) {
     suspend fun settSjafor(v: String) = context.oppsettStore.edit { it[N.sjafor] = v }
     suspend fun settForhaandsvarsel(v: Boolean) = context.oppsettStore.edit { it[N.forhaandsvarsel] = v }
     suspend fun settAutoGps(v: Boolean) = context.oppsettStore.edit { it[N.autoGps] = v }
+    suspend fun settSjekkOppdatering(v: Boolean) = context.oppsettStore.edit { it[N.sjekkOppdatering] = v }
 
     private fun bildefil(type: Bildetype) = File(context.filesDir, type.filnavn)
 

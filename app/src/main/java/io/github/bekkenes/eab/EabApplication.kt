@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import io.github.bekkenes.eab.data.AktivitetLager
 import io.github.bekkenes.eab.data.OppsettLager
 import io.github.bekkenes.eab.gps.GpsTilstand
+import io.github.bekkenes.eab.oppdatering.Oppdaterer
 import io.github.bekkenes.eab.regelmotor.AktivitetType
 import io.github.bekkenes.eab.regelmotor.Regelmotor
 import io.github.bekkenes.eab.varsel.VarselPlan
@@ -37,11 +38,14 @@ class EabApplication : Application() {
         private set
     lateinit var oppsett: OppsettLager
         private set
+    lateinit var oppdaterer: Oppdaterer
+        private set
 
     override fun onCreate() {
         super.onCreate()
         lager = AktivitetLager(this)
         oppsett = OppsettLager(this)
+        oppdaterer = Oppdaterer(this)
         Varsler.opprettKanaler(this)
         lager.vedEndring = { planleggVarsler() }
         planleggVarsler()

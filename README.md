@@ -43,7 +43,12 @@ Valgfritt kan **Automatisk med GPS** slås på under Oppsett. Da bytter appen ti
 | Posisjon (kun når GPS-automatikk er på) | For å lese farten. Lagres ikke |
 | Forgrunnstjeneste | Holder GPS-automatikken i gang mens skjermen er av |
 
-Appen har **ikke** tilgang til internett.
+| Internett (bare GitHub-versjonen) | Se etter og laste ned ny versjon fra GitHub. Ingen data sendes med |
+| Installere apper (bare GitHub-versjonen) | Så Android kan spørre om å installere oppdateringen |
+
+Nettet brukes bare til oppdateringen: appen henter `versjon.json` fra utgivelsen `utvikling` på GitHub, og laster ned APK-en hvis sjåføren vil oppdatere. APK-en sjekkes mot SHA-256-summen i `versjon.json` før den installeres. Sjekken kan slås av under Oppsett.
+
+Appen har to varianter: `github` (med oppdatering i appen) og `fdroid` (uten oppdatering, uten nettilgang og uten tillatelse til å installere apper), i tilfelle en F-Droid-versjon senere.
 
 Data lagres i appens private mappe: aktivitetene i `aktiviteter.json`, innstillingene med DataStore og bildene som filer. Sikkerhetskopiering er slått av.
 
@@ -52,10 +57,12 @@ Data lagres i appens private mappe: aktivitetene i `aktiviteter.json`, innstilli
 Krever JDK 17 og Android SDK (enklest via Android Studio).
 
 ```sh
-./gradlew assembleDebug
+./gradlew assembleGithubDebug
 ```
 
-APK-en havner i `app/build/outputs/apk/debug/`. Hver push og pull request bygges også automatisk i GitHub Actions, og APK-en kan lastes ned fra byggeresultatet.
+APK-en havner i `app/build/outputs/apk/github/debug/`. GitHub Actions setter `-Peab.byggnummer=<byggnummer>`, som blir `versionCode`, slik at hvert bygg er nyere enn det forrige. Hver push og pull request bygges også automatisk i GitHub Actions, og APK-en kan lastes ned fra byggeresultatet.
+
+Skjermbildene til nettsiden tas på en emulator i GitHub Actions med oppdiktede eksempeldata (`.github/workflows/skjermbilder.yml`), og legges på grenen `skjermbilder`.
 
 ## Teknologi
 

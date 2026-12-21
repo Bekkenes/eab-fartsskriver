@@ -26,8 +26,12 @@ jobs:
       - name: Sett opp Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Byggnummeret blir versionCode, slik at appen ser at det finnes en nyere versjon.
+      # F-Droid-varianten bygges også, for å sjekke at den fortsatt kompilerer.
       - name: Bygg debug-APK og kjør enhetstester
-        run: ./gradlew --no-daemon :regelmotor:test assembleDebug testDebugUnitTest
+        run: >
+          ./gradlew --no-daemon -Peab.byggnummer=${{ github.run_number }}
+          :regelmotor:test assembleGithubDebug assembleFdroidDebug testGithubDebugUnitTest
 
       - name: Last opp testrapport for regelmotoren
         if: always()
@@ -41,7 +45,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: eab-fartsskriver-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/github/debug/*.apk
           if-no-files-found: error
 
       # Legger APK-en ut som en vanlig fil under «Releases», slik at den kan
@@ -52,9 +56,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk eab-fartsskriver.apk
+          cp app/build/outputs/apk/github/debug/app-github-debug.apk eab-fartsskriver.apk
+          # versjon.json leses av appen for å se om det finnes en nyere versjon.
+          jq -n \
+            --argjson kode "${{ github.run_number }}" \
+            --arg navn "0.3.0-bygg.${{ github.run_number }}" \
+            --arg sha256 "$(sha256sum eab-fartsskriver.apk | cut -d' ' -f1)" \
+            --arg commit "$SHA" \
+            '{versjonskode: $kode, versjonsnavn: $navn, apk: "eab-fartsskriver.apk", sha256: $sha256, commit: $commit}' \
+            > versjon.json
+          cat versjon.json
           gh release delete utvikling --yes --cleanup-tag || true
-          gh release create utvikling eab-fartsskriver.apk \
+          gh release create utvikling eab-fartsskriver.apk versjon.json \
             --prerelease \
             --target "$SHA" \
             --title "Utviklingsversjon (siste bygg)" \

@@ -1,0 +1,69 @@
+name: Skjermbilder
+
+# Tar skjermbilder av appen på en emulator med oppdiktede eksempeldata
+# (app/src/androidTest/.../Skjermbilder.kt) og legger dem på grenen «skjermbilder»,
+# slik at de kan hentes til nettsiden.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["app/src/androidTest/**", ".github/workflows/skjermbilder.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  skjermbilder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Slå på KVM for emulatoren
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Sett opp JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Sett opp Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Bygg app og test
+        run: ./gradlew --no-daemon assembleGithubDebug assembleGithubDebugAndroidTest
+
+      - name: Ta skjermbilder på emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -timezone Europe/Oslo
+          script: |
+            adb shell cmd uimode night yes
+            adb shell settings put global sysui_demo_allowed 1
+            adb shell am broadcast -a com.android.systemui.demo -e command enter
+            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+            adb shell rm -rf /sdcard/Pictures/eab-skjermbilder
+            ./gradlew --no-daemon connectedGithubDebugAndroidTest
+            mkdir -p ut && adb pull /sdcard/Pictures/eab-skjermbilder/. ut/
+
+      - name: Legg skjermbildene på grenen «skjermbilder»
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          ls -la ut
+          cd ut
+          git init -q -b skjermbilder
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Skjermbilder fra ${SHA:0:7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" skjermbilder
