@@ -1,4 +1,4 @@
-Gratis app for lastebilsjåfører som vil ha oversikt over kjøre- og hviletid etter EU-forordning 561/2006 og arbeidstid etter den norske forskriften om arbeidstid for sjåfører (FATS).
+Gratis app for lastebilsjåfører som vil ha oversikt over kjøre- og hviletid etter EU-forordning 561/2006 og arbeidstid etter den norske forskriften om arbeidstid for sjåfører (FATS). Appen finnes på norsk og engelsk, følger språket på telefonen, og språket kan byttes under Oppsett.
 
 Du registrerer det du gjør med fire knapper: Kjøring, Arbeid, Disponibel og Pause / hvile. Appen regner ut resten.
 
