@@ -1,0 +1,31 @@
+Gratis app for lastebilsjåfører som vil ha oversikt over kjøre- og hviletid etter EU-forordning 561/2006 og arbeidstid etter den norske forskriften om arbeidstid for sjåfører (FATS).
+
+Du registrerer det du gjør med fire knapper: Kjøring, Arbeid, Disponibel og Pause / hvile. Appen regner ut resten.
+
+<b>Oversikt</b>
+<ul>
+<li>Nedtelling til neste påkrevde pause (4 t 30 min kjøring eller 6 t arbeid)</li>
+<li>Kjøretid for dagen, uka og to uker</li>
+<li>Arbeidstid etter FATS, med nattarbeid</li>
+<li>Døgnhvile og ukehvile, også regelen om to påfølgende uker</li>
+<li>Brudd siste 28 dager, med plass til merknad etter artikkel 12</li>
+</ul>
+
+<b>Logg</b>
+Tidslinje 00–24 for hver dag, hendelser som kan justeres eller slettes, og historikk for 28 dager.
+
+<b>Regler</b>
+Søkbar oversikt over regelverket, og hvilken versjon av reglene appen bruker.
+
+<b>Varsler</b>
+Forhåndsvarsel 30 og 15 minutter før du må ta pause.
+
+<b>Automatisk med GPS (valgfritt)</b>
+Appen bytter til Kjøring når bilen har kjørt en liten stund, og spør om du jobber eller har pause når bilen har stått stille. Den gjetter ikke, og knappene overstyrer alltid. Bare farten brukes. Posisjonen lagres ikke og forlater aldri telefonen.
+
+<b>Personvern</b>
+Ingen reklame, ingen sporing og ingen konto. Alt lagres bare på telefonen. F-Droid-versjonen har ikke tilgang til internett.
+
+Appen er et hjelpemiddel og erstatter ikke fartsskriveren i bilen. Det er alltid fartsskriveren og regelverket som gjelder. Appen leser ikke sjåførkortet.
+
+EAB er initialene til Evald Atle Bekkenes, som jobbet mange år i transportbransjen. Appen er laget til minne om ham.

@@ -27,11 +27,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       # Byggnummeret blir versionCode, slik at appen ser at det finnes en nyere versjon.
-      # F-Droid-varianten bygges også, for å sjekke at den fortsatt kompilerer.
+      # F-Droid-varianten bygges også som release (slik F-Droid bygger den), for å sjekke at den fortsatt kompilerer.
       - name: Bygg debug-APK og kjør enhetstester
         run: >
           ./gradlew --no-daemon -Peab.byggnummer=${{ github.run_number }}
-          :regelmotor:test assembleGithubDebug assembleFdroidDebug testGithubDebugUnitTest
+          :regelmotor:test assembleGithubDebug assembleFdroidRelease testGithubDebugUnitTest
 
       - name: Last opp testrapport for regelmotoren
         if: always()

@@ -1,0 +1,7 @@
+Første utgivelse på F-Droid.
+
+- Registrering av kjøring, arbeid, disponibel og pause / hvile
+- Regler for kjøre- og hviletid (EU 561/2006) og arbeidstid (FATS)
+- Forhåndsvarsel før pause
+- Valgfri automatikk med GPS
+- Knapp for ukehvile / fri

@@ -14,14 +14,14 @@ EAB er initialene til Evald Atle Bekkenes, som jobbet mange år i transportbrans
 
 ## Status
 
-Prosjektet er i tidlig fase.
+Appen er klar til testing, og publisering er i gang.
 
 | Steg | Innhold | Status |
 |---|---|---|
 | 1 | Rammeverk: Android-prosjekt, tema, fire faner, CI | Ferdig |
 | 2 | Regelmotor for EU 561/2006 og FATS, med tester | Ferdig |
-| 3 | Appen etter designprototypen (Oversikt, Logg, Regler, Oppsett) | Pågår |
-| 4 | Testing og publisering | Planlagt |
+| 3 | Appen etter designprototypen (Oversikt, Logg, Regler, Oppsett), med knapp for ukehvile / fri | Ferdig |
+| 4 | Testing og publisering: oppdatering i appen, F-Droid (søknad på vei), Google Play senere | Pågår |
 
 Sjåføren registrerer aktivitet med knappene **Kjøring**, **Arbeid**, **Disponibel** og **Pause / hvile**. Appen leser ikke sjåførkortet.
 
@@ -42,13 +42,12 @@ Valgfritt kan **Automatisk med GPS** slås på under Oppsett. Da bytter appen ti
 | Alarmer og påminnelser | Så varslene kommer på minuttet (valgfritt) |
 | Posisjon (kun når GPS-automatikk er på) | For å lese farten. Lagres ikke |
 | Forgrunnstjeneste | Holder GPS-automatikken i gang mens skjermen er av |
-
 | Internett (bare GitHub-versjonen) | Se etter og laste ned ny versjon fra GitHub. Ingen data sendes med |
 | Installere apper (bare GitHub-versjonen) | Så Android kan spørre om å installere oppdateringen |
 
 Nettet brukes bare til oppdateringen: appen henter `versjon.json` fra utgivelsen `utvikling` på GitHub, og laster ned APK-en hvis sjåføren vil oppdatere. APK-en sjekkes mot SHA-256-summen i `versjon.json` før den installeres. Sjekken kan slås av under Oppsett.
 
-Appen har to varianter: `github` (med oppdatering i appen) og `fdroid` (uten oppdatering, uten nettilgang og uten tillatelse til å installere apper), i tilfelle en F-Droid-versjon senere.
+Appen har to varianter: `github` (med oppdatering i appen) og `fdroid` (uten oppdatering, uten nettilgang og uten tillatelse til å installere apper). Det er `fdroid`-varianten F-Droid bygger. Beskrivelser, ikon og skjermbilder til F-Droid ligger i `fastlane/metadata/android/`.
 
 Data lagres i appens private mappe: aktivitetene i `aktiviteter.json`, innstillingene med DataStore og bildene som filer. Sikkerhetskopiering er slått av.
 

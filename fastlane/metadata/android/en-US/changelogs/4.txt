@@ -1,0 +1,7 @@
+First release on F-Droid.
+
+- Log driving, work, availability and break / rest
+- Driving and rest time rules (EU 561/2006) and working time (FATS)
+- Alerts before breaks
+- Optional automatic mode with GPS
+- Button for weekly rest / time off
