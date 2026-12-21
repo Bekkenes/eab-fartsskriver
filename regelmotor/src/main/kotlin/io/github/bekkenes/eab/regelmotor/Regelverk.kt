@@ -11,7 +11,7 @@ data class Rettskilde(val kortnavn: String, val tittel: String, val url: String)
  */
 object Regelverk {
     /** Øk ved hver endring i regler eller tall. */
-    const val VERSJON = "2026.1"
+    const val VERSJON = "2026.2"
 
     /** Datoen tallene sist ble kontrollert mot kildene. */
     val kontrollertPer: LocalDate = LocalDate.of(2026, 12, 14)

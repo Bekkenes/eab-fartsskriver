@@ -16,6 +16,8 @@ enum class AktivitetType { KJORING, ARBEID, DISPONIBEL, HVILE }
  *   aktivitet med merknad, får merknaden med seg slik at sjåføren kan vise den ved kontroll.
  * @property ferge `true` når aktiviteten er kjøring eller arbeid om bord/av og på ferge eller tog
  *   som avbryter en hvileperiode (EU 561/2006 art. 9).
+ * @property fri sjåføren har startet hvilen som ukehvile eller friperiode («Start ukehvile / fri»).
+ *   Påvirker bare visningen: regelmotoren avgjør selv ut fra lengden om hvilen er døgn- eller ukehvile.
  */
 data class Aktivitet(
     val type: AktivitetType,
@@ -23,6 +25,7 @@ data class Aktivitet(
     val slutt: Instant?,
     val merknad: String? = null,
     val ferge: Boolean = false,
+    val fri: Boolean = false,
 )
 
 /** Alvorlighetsgrad etter kommisjonsforordning (EU) 2016/403, vedlegg III. */

@@ -65,6 +65,13 @@ class EabApplication : Application() {
         lager.bytt(type)
     }
 
+    /** Sjåføren trykket «Start ukehvile / fri». */
+    suspend fun startFri() {
+        GpsTilstand.logikk.manueltValg(AktivitetType.HVILE)
+        if (GpsTilstand.sporsmal.value != null) lukkGpsSporsmal()
+        lager.startFri()
+    }
+
     /** Svar på «Jobber du, eller har du pause?». Gjelder fra da bilen stoppet. */
     suspend fun svarGps(type: AktivitetType) {
         val fra = GpsTilstand.sporsmal.value ?: Instant.now()

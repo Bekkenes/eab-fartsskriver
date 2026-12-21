@@ -100,6 +100,7 @@ Inngangen er `Regelmotor.vurder(aktiviteter, naa)`, som gir et `Sammendrag` med 
 | Døgnhvile 11 t, redusert 9 t (maks 3), delt 3 + 9 | `DognhvileRegel`, `Arbeidsdognberegning` | art. 8 nr. 2 og 4 |
 | Ferge/tog-avbrudd i hvile | `Tidslinje.hvileblokker` | art. 9 |
 | Ukehvile 45 t / 24 t, seks 24-timersperioder, kompensasjon | `UkehvileRegel` | art. 8 nr. 6 og 7 |
+| To påfølgende uker: minst to ukehviler, minst én normal (ukehvile over to uker telles i én av dem) | `ToUkersregel` i `UkehvileRegel` | art. 8 nr. 6 og 9 |
 | Merknad om uforutsette hendelser følger bruddet | `Regelmotor` | art. 12 |
 | Pause etter 6 t arbeid, 30/45 min per dag | `ArbeidstidRegel` | FATS § 15 |
 | Nattarbeid maks 10 t | `ArbeidstidRegel` | FATS § 12 og § 5 nr. 8 |
@@ -115,8 +116,8 @@ ikke 00:00–04:00. Motoren bruker 21–06 som standard (`Innstillinger.nattStar
 
 - Hull i loggen regnes som hvile.
 - 10-timersdag regnes til uken der arbeidsdøgnet starter.
-- To reduserte ukehviler på rad er brudd; unntaket for internasjonal transport (art. 8 nr. 6, 2020/1054) er ikke med.
-- En ukehvile som deles mellom to uker, vurderes bare som rekkefølge (ikke per uke).
+- To-ukersregelen vurderes per kalenderuke, bare for uker som ligger helt innenfor loggen og er avsluttet. En uke som er hvile fra start til slutt (fri, ferie) oppfyller kravet. Unntaket for to reduserte ukehviler på rad i internasjonal godstransport (art. 8 nr. 6 annet ledd, 2020/1054) er ikke med.
+- «Start ukehvile / fri» (`Aktivitet.fri`) påvirker bare visningen; motoren avgjør ut fra lengden om en hvile er ukehvile.
 - Kompensasjon kan dekkes av en senere hvile på minst 9 t + underskuddet (45 t + underskuddet om den er en normal ukehvile).
 - Gjennomsnittet på 48 t (FATS § 13) vises som status, ikke som brudd.
 - Flere sjåfører (art. 8 nr. 5), unntak etter art. 13 og lesing av sjåførkort er utenfor v1.

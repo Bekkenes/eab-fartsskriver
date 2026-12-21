@@ -77,6 +77,7 @@ class EabViewModel(application: Application) : AndroidViewModel(application) {
         app.oppsett.oppsett.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun velg(type: AktivitetType) = viewModelScope.launch { app.velgAktivitet(type) }
+    fun startFri() = viewModelScope.launch { app.startFri() }
     fun svarGps(type: AktivitetType) = viewModelScope.launch { app.svarGps(type) }
     fun endreStart(indeks: Int, nyStart: Instant) = viewModelScope.launch { app.lager.endreStart(indeks, nyStart) }
     fun slett(indeks: Int) = viewModelScope.launch { app.lager.slett(indeks) }

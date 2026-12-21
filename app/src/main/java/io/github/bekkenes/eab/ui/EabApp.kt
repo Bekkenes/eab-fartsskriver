@@ -117,6 +117,7 @@ fun EabApp(vm: EabViewModel = viewModel()) {
                 oppsett = oppsett,
                 bilder = bilder,
                 onVelg = { vm.velg(it) },
+                onStartFri = { vm.startFri() },
                 onTilpass = { valgt = Fane.Oppsett },
                 onArt12 = { visArt12 = true },
                 modifier = modifier,

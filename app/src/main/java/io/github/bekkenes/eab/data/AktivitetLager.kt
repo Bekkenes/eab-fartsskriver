@@ -46,6 +46,8 @@ class AktivitetLager(context: Context) {
     suspend fun bytt(type: AktivitetType, fra: Instant = Instant.now()) =
         endre { Loggendring.bytt(it, type, fra) }
 
+    suspend fun startFri(fra: Instant = Instant.now()) = endre { Loggendring.startFri(it, fra) }
+
     suspend fun endreStart(indeks: Int, nyStart: Instant) =
         endre { Loggendring.endreStart(it, indeks, nyStart, Instant.now()) }
 
@@ -98,6 +100,7 @@ class AktivitetLager(context: Context) {
                         a.slutt?.let { put("slutt", it.toEpochMilli()) }
                         a.merknad?.let { put("merknad", it) }
                         if (a.ferge) put("ferge", true)
+                        if (a.fri) put("fri", true)
                     },
                 )
             }
@@ -114,6 +117,7 @@ class AktivitetLager(context: Context) {
                     slutt = if (o.has("slutt")) Instant.ofEpochMilli(o.getLong("slutt")) else null,
                     merknad = if (o.has("merknad")) o.getString("merknad") else null,
                     ferge = o.optBoolean("ferge", false),
+                    fri = o.optBoolean("fri", false),
                 )
             }.sortedBy { it.start }
         }

@@ -80,8 +80,13 @@ private val Regelkortene = listOf(
         "ukehvile 45 24 kompensasjon seks døgn art 8",
         listOf(
             Regelpunkt("Normal ukehvile", "Minst 45 sammenhengende timer. Skal starte senest etter seks 24-timersperioder fra slutten av forrige ukehvile."),
-            Regelpunkt("Redusert ukehvile", "Minst 24 timer. I to påfølgende uker skal det være minst to normale, eller én normal og én redusert."),
-            Regelpunkt("Kompensasjon", "Det som mangler på en redusert ukehvile, må tas samlet før utgangen av tredje uke etter, knyttet til en annen hvile på minst 9 timer."),
+            Regelpunkt("Redusert ukehvile", "Minst 24 timer. I to påfølgende uker (mandag 00:00 til søndag 24:00) skal det være minst to ukehviler: to normale, eller én normal og én redusert. Du kan altså ikke ha to reduserte ukehviler på rad."),
+            Regelpunkt("Ukehvile over to uker", "En ukehvile som går over to uker, kan regnes i den ene eller den andre uken, men ikke i begge (art. 8 nr. 9). Appen velger det som gir færrest brudd."),
+            Regelpunkt("Kompensasjon", "Det som mangler på en redusert ukehvile, må tas samlet før utgangen av tredje uke etter, knyttet til en annen hvile på minst 9 timer (art. 8 nr. 6b og 7)."),
+            Regelpunkt("Hvor ukehvilen tas", "Normal ukehvile, og hvile over 45 timer som kompensasjon, skal ikke tas i bilen, men på et egnet sted med gode sove- og sanitærforhold (art. 8 nr. 8). Redusert ukehvile kan tas i en bil som står stille og har køye."),
+            Regelpunkt("Hjem hver fjerde uke", "Arbeidsgiveren skal legge opp arbeidet slik at du kan komme hjem (eller til firmaets base) for en normal ukehvile minst én gang i hver fireukersperiode (art. 8 nr. 8a)."),
+            Regelpunkt("Internasjonal godstransport", "Kjører du internasjonalt og tar ukehvilen utenfor landet der firmaet holder til, kan du ha to reduserte ukehviler på rad, om du i fire påfølgende uker har minst fire ukehviler, hvorav minst to normale, og kompenserer før neste normale. Dette unntaket regner ikke appen med ennå."),
+            Regelpunkt("Start ukehvile / fri", "Knappen på Oversikt starter hvile og viser når den holder som redusert (24t) og normal (45t) ukehvile, og når eventuell kompensasjon er tatt. En hel uke med fri eller ferie regnes ikke som brudd."),
         ),
     ),
     Regelkort(

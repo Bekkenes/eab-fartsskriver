@@ -207,7 +207,7 @@ private fun Hendelse(a: Aktivitet, data: Skjermdata, modifier: Modifier) {
     val sone = data.tidssone
     val pagaar = a.slutt == null
     val slutt = a.slutt ?: data.naa
-    val tittel = a.type.navn + if (pagaar) " (pågår)" else ""
+    val tittel = (if (a.fri) "Ukehvile / fri" else a.type.navn) + if (pagaar) " (pågår)" else ""
     val tid = "${a.start.klokke(sone)} – ${if (pagaar) "nå" else slutt.klokke(sone)}" +
         if (a.start.atZone(sone).toLocalDate() != slutt.atZone(sone).toLocalDate()) " (${a.start.atZone(sone).toLocalDate().kort()})" else ""
     Column(modifier) {

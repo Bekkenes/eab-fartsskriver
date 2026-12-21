@@ -42,6 +42,15 @@ object Loggendring {
     }
 
     /**
+     * «Start ukehvile / fri»: starter hvile fra [fra] og merker den som ukehvile/fri. Pågår det allerede
+     * en hvile (pause), merkes den i stedet, slik at ukehvilen regnes fra da pausen startet.
+     */
+    fun startFri(logg: List<Aktivitet>, fra: Instant): List<Aktivitet> {
+        val ny = bytt(logg, AktivitetType.HVILE, fra)
+        return ny.dropLast(1) + ny.last().copy(fri = true)
+    }
+
+    /**
      * Flytter starttiden til aktivitet nr. [indeks]. Forrige aktivitet slutter da på det nye
      * tidspunktet. Starttiden holdes mellom forrige starts og aktivitetens egen slutt (eller [naa]).
      */

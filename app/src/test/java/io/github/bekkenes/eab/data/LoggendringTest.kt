@@ -37,6 +37,25 @@ class LoggendringTest {
     }
 
     @Test
+    fun `start fri etter kjøring åpner hvile merket som fri`() {
+        var logg = Loggendring.bytt(emptyList(), KJORING, t(0))
+        logg = Loggendring.startFri(logg, t(60))
+        assertEquals(listOf(Aktivitet(KJORING, t(0), t(60)), Aktivitet(HVILE, t(60), null, fri = true)), logg)
+    }
+
+    @Test
+    fun `start fri under pause merker pausen, slik at ukehvilen regnes fra pausestart`() {
+        var logg = Loggendring.bytt(emptyList(), KJORING, t(0))
+        logg = Loggendring.bytt(logg, HVILE, t(60))
+        logg = Loggendring.startFri(logg, t(90))
+        assertEquals(listOf(Aktivitet(KJORING, t(0), t(60)), Aktivitet(HVILE, t(60), null, fri = true)), logg)
+        // Kjøring etterpå avslutter friperioden.
+        logg = Loggendring.bytt(logg, KJORING, t(3000))
+        assertEquals(Aktivitet(HVILE, t(60), t(3000), fri = true), logg[1])
+        assertEquals(Aktivitet(KJORING, t(3000), null), logg[2])
+    }
+
+    @Test
     fun `bakdatert bytte fjerner det som startet etterpå`() {
         var logg = Loggendring.bytt(emptyList(), KJORING, t(0))
         logg = Loggendring.bytt(logg, ARBEID, t(60))
