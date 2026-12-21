@@ -1,0 +1,3 @@
+- Appen finnes nå på engelsk i tillegg til norsk. Den følger språket på telefonen, og du kan bytte under Oppsett.
+- Ny innstilling for å slå av de norske arbeidstidsreglene (FATS) for sjåfører som ikke jobber i Norge.
+- Brudd, varsler og regelfanen vises på valgt språk.

@@ -60,7 +60,7 @@ jobs:
           # versjon.json leses av appen for å se om det finnes en nyere versjon.
           jq -n \
             --argjson kode "${{ github.run_number }}" \
-            --arg navn "0.3.0-bygg.${{ github.run_number }}" \
+            --arg navn "$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)-bygg.${{ github.run_number }}" \
             --arg sha256 "$(sha256sum eab-fartsskriver.apk | cut -d' ' -f1)" \
             --arg commit "$SHA" \
             '{versjonskode: $kode, versjonsnavn: $navn, apk: "eab-fartsskriver.apk", sha256: $sha256, commit: $commit}' \
