@@ -67,10 +67,13 @@ data class Brudd(
  * @property tidssone brukes for kalenderuke (mandag 00:00 – søndag 24:00) og nattarbeid.
  * @property nattStart/nattSlutt nattarbeid etter FATS § 5 nr. 8 er arbeid mellom 21:00 og 06:00.
  * @property varselFor hvor lenge før en grense statusen går fra OK til VARSEL.
+ * @property fats om de norske arbeidstidsreglene (FATS) skal gjelde. FATS gjelder arbeid i Norge; sjåfører
+ *   som bare kjører i andre land kan slå dem av. Arbeidstiden regnes fortsatt ut, men gir ingen brudd.
  */
 data class Innstillinger(
     val tidssone: ZoneId = ZoneId.of("Europe/Oslo"),
     val nattStart: LocalTime = LocalTime.of(21, 0),
     val nattSlutt: LocalTime = LocalTime.of(6, 0),
     val varselFor: Duration = Duration.ofMinutes(30),
+    val fats: Boolean = true,
 )

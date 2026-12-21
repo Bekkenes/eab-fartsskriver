@@ -28,12 +28,12 @@ Optionally, **Automatic with GPS** can be turned on under Settings. The app then
 - **Overview** – activity buttons, countdown to the next required break (4h 30m driving or 6h work), driving time, working time (FATS), breaks and rest, and infringements in the last 28 days with Article 12 notes.
 - **Log** – 00–24 timeline for the selected day, events (can be adjusted or deleted) and a 28-day history.
 - **Rules** – a searchable summary of the regulations and which rules version the app uses.
-- **Settings** – company, driver, images, advance alerts 30 and 15 min before the limits, Automatic with GPS, and language.
+- **Settings** – company, driver, images, advance alerts 30 and 15 min before the limits, Automatic with GPS, FATS on/off (for drivers who do not work in Norway), and language.
 
 ### Which rules
 
 - **EU 561/2006** (driving times, breaks, daily and weekly rest) applies in the whole EU/EEA. Infringements are graded MI, SI, VSI or MSI under Commission Regulation (EU) 2016/403.
-- **FATS** is the Norwegian working time regulation for road transport and applies to work done in Norway.
+- **FATS** is the Norwegian working time regulation for road transport and applies to work done in Norway. Drivers who do not work in Norway can turn it off under Settings.
 
 ## Permissions
 

@@ -26,6 +26,16 @@ class ArbeidstidRegelTest {
     }
 
     @Test
+    fun `uten FATS gir arbeidstiden ingen brudd, men regnes fortsatt ut`() {
+        val l = Testlogg().arbeid(t(6, 15))
+        val s = Regelmotor(Innstillinger(fats = false)).vurder(l.aktiviteter, l.tid)
+        assertTrue(s.brudd.none { it.regelId.startsWith("FATS") })
+        assertEquals(t(6, 15), s.arbeidstid.sammenhengendeArbeid)
+        assertFalse(s.fats)
+        assertEquals(Status.OK, s.status)
+    }
+
+    @Test
     fun `pause i to deler på 15 min nullstiller`() {
         val s = Testlogg().arbeid(t(4)).hvil(min(15)).arbeid(t(1)).hvil(min(15)).arbeid(t(3)).vurder()
         assertTrue(s.brudd("FATS-15").isEmpty())

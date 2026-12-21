@@ -59,9 +59,9 @@ class EabViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    val data: StateFlow<Skjermdata?> = combine(app.lager.logg, tikk) { logg, _ ->
+    val data: StateFlow<Skjermdata?> = combine(app.lager.logg, app.oppsett.oppsett, tikk) { logg, oppsett, _ ->
         val naa = Instant.now()
-        val motor = app.motor
+        val motor = app.motor(oppsett.fats)
         val tidslinje = motor.tidslinje(logg, naa)
         Skjermdata(
             naa = naa,
@@ -91,6 +91,10 @@ class EabViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun settAutoGps(v: Boolean) = viewModelScope.launch { app.oppsett.settAutoGps(v) }
     fun settSjekkOppdatering(v: Boolean) = viewModelScope.launch { app.oppsett.settSjekkOppdatering(v) }
+    fun settFats(v: Boolean) = viewModelScope.launch {
+        app.oppsett.settFats(v)
+        app.planleggVarsler()
+    }
 
     // Se etter ny versjon (bare GitHub-versjonen)
     val oppdaterer get() = app.oppdaterer

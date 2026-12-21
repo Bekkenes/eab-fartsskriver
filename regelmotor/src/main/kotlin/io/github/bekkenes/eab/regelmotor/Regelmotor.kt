@@ -18,9 +18,11 @@ data class Sammendrag(
     val arbeidstid: ArbeidstidResultat,
     /** Alle brudd i tidslinjen, eldste først. */
     val brudd: List<Brudd>,
+    /** Om FATS (norsk arbeidstid) gjelder. Når den er av, gir [arbeidstid] ingen brudd og påvirker ikke [status]. */
+    val fats: Boolean = true,
 ) {
     /** Den strengeste statusen akkurat nå. */
-    val status: Status get() = listOf(pause, dagligKjoretid, ukentligKjoretid, dognhvile, ukehvile, arbeidstid)
+    val status: Status get() = listOfNotNull(pause, dagligKjoretid, ukentligKjoretid, dognhvile, ukehvile, arbeidstid.takeIf { fats })
         .maxOf { it.status }
 
     /** Brudd som slutter innenfor de siste [dager] døgnene (standard 28, kontrollperioden). */
@@ -51,7 +53,8 @@ class Regelmotor(val innstillinger: Innstillinger = Innstillinger()) {
         val dogn = DognhvileRegel().vurder(t)
         val uke = UkehvileRegel().vurder(t)
         val arbeid = ArbeidstidRegel().vurder(t)
-        val alle = (pause.brudd + daglig.brudd + ukentlig.brudd + dogn.brudd + uke.brudd + arbeid.brudd)
+        val fats = t.innstillinger.fats
+        val alle = (pause.brudd + daglig.brudd + ukentlig.brudd + dogn.brudd + uke.brudd + (if (fats) arbeid.brudd else emptyList()))
             .map { b -> b.copy(art12Merknad = art12(t, b)) }
             .sortedWith(compareBy({ it.til }, { it.regelId }))
         return Sammendrag(
@@ -65,6 +68,7 @@ class Regelmotor(val innstillinger: Innstillinger = Innstillinger()) {
             ukehvile = uke,
             arbeidstid = arbeid,
             brudd = alle,
+            fats = fats,
         )
     }
 

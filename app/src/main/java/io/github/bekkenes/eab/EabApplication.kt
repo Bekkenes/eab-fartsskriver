@@ -8,6 +8,7 @@
  */
 package io.github.bekkenes.eab
 
+import io.github.bekkenes.eab.regelmotor.Innstillinger
 import io.github.bekkenes.eab.sprak.Sprak
 import io.github.bekkenes.eab.varsel.RessursVarseltekster
 import android.app.Application
@@ -35,7 +36,8 @@ import java.time.Instant
 class EabApplication : Application() {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    val motor = Regelmotor()
+    /** Regelmotoren med sjåførens innstillinger (FATS av eller på). */
+    fun motor(fats: Boolean): Regelmotor = Regelmotor(Innstillinger(fats = fats))
     lateinit var lager: AktivitetLager
         private set
     lateinit var oppsett: OppsettLager
@@ -56,7 +58,9 @@ class EabApplication : Application() {
     /** Regner ut og planlegger forhåndsvarslene på nytt (eller fjerner dem om de er slått av). */
     fun planleggVarsler() {
         scope.launch {
-            val paa = oppsett.oppsett.first().forhaandsvarsel
+            val o = oppsett.oppsett.first()
+            val paa = o.forhaandsvarsel
+            val motor = motor(o.fats)
             val plan = if (!paa) emptyList() else withContext(Dispatchers.Default) {
                 VarselPlan.lag(
                     motor.vurder(lager.logg.value, Instant.now()),

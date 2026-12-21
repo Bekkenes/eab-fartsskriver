@@ -76,7 +76,7 @@ object VarselPlan {
         }
 
         val arbeidGjenstaar = s.arbeidstid.sammenhengendeGrense - s.arbeidstid.sammenhengendeArbeid
-        if ((s.aktivitet == AktivitetType.KJORING || s.aktivitet == AktivitetType.ARBEID) && !arbeidGjenstaar.isNegative) {
+        if (s.fats && (s.aktivitet == AktivitetType.KJORING || s.aktivitet == AktivitetType.ARBEID) && !arbeidGjenstaar.isNegative) {
             val grense = naa.plus(arbeidGjenstaar)
             listOf(ID_ARBEID_30, ID_ARBEID_15).zip(FORHAAND).forEach { (id, min) ->
                 val tid = grense.minus(Duration.ofMinutes(min))

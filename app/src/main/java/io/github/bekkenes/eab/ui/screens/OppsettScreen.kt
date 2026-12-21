@@ -8,6 +8,7 @@
  */
 package io.github.bekkenes.eab.ui.screens
 
+import androidx.compose.material.icons.outlined.Work
 import io.github.bekkenes.eab.R
 import androidx.compose.ui.res.stringResource
 import android.app.Activity
@@ -69,6 +70,7 @@ class OppsettHandlinger(
     val settSjafor: (String) -> Unit,
     val settForhaandsvarsel: (Boolean) -> Unit,
     val settAutoGps: (Boolean) -> Unit,
+    val settFats: (Boolean) -> Unit,
     val velgBilde: (Bildetype, Uri) -> Unit,
     val fjernBilder: () -> Unit,
 )
@@ -195,6 +197,12 @@ fun OppsettScreen(
                 )
             }
             melding?.let { Text(stringResource(it), style = MaterialTheme.typography.labelMedium, color = BruddFarge) }
+        }
+
+        // Norsk arbeidstid (FATS)
+        Kort {
+            KortTopp(stringResource(R.string.fats_tittel), Icons.Outlined.Work, Disponibel)
+            Bryter(stringResource(R.string.fats_bryter), stringResource(R.string.fats_tekst), oppsett.fats, h.settFats)
         }
 
         Sprakkort()

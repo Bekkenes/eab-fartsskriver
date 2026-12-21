@@ -35,7 +35,7 @@ Valgfritt kan **Automatisk med GPS** slås på under Oppsett. Da bytter appen ti
 - **Oversikt** – aktivitetsknapper, nedtelling til neste påkrevde pause (4t 30m kjøring eller 6t arbeid), kjøretid, arbeidstid (FATS), pauser og hvile, og brudd siste 28 dager med artikkel 12-merknad.
 - **Logg** – tidslinje 00–24 for valgt dag, hendelser (kan justeres eller slettes) og historikk for 28 dager.
 - **Regler** – søkbar oversikt over regelverket og hvilken regelversjon appen bruker.
-- **Oppsett** – firma, sjåfør, bilder, forhåndsvarsel 30 og 15 min før grensene, Automatisk med GPS og språk.
+- **Oppsett** – firma, sjåfør, bilder, forhåndsvarsel 30 og 15 min før grensene, Automatisk med GPS, FATS av/på (for sjåfører som ikke jobber i Norge) og språk.
 
 ## Tillatelser
 

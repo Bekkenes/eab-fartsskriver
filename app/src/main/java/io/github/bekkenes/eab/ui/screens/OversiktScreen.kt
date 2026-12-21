@@ -97,7 +97,7 @@ fun OversiktScreen(
         if (data.pagaaende?.fri != true) FriKnapp(onStartFri)
         Hovedkort(data)
         KjoretidKort(data)
-        ArbeidstidKort(data)
+        if (data.sammendrag.fats) ArbeidstidKort(data)
         HvileKort(data)
         BruddKort(data, onArt12)
     }
@@ -378,7 +378,7 @@ private fun Hovedkort(data: Skjermdata) {
             }
         }
         else -> {
-            val styrtAvKjoring = aktiv == AktivitetType.KJORING || aktiv == AktivitetType.DISPONIBEL || kjoreigjen <= arbeidIgjen
+            val styrtAvKjoring = !s.fats || aktiv == AktivitetType.KJORING || aktiv == AktivitetType.DISPONIBEL || kjoreigjen <= arbeidIgjen
             val igjen = if (styrtAvKjoring) kjoreigjen else arbeidIgjen
             advarsel = igjen.isNegative
             merkelapp = stringResource(if (advarsel) R.string.pause_skulle_vaert else R.string.neste_pause)
