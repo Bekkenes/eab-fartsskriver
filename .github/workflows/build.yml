@@ -3,9 +3,9 @@ name: Bygg APK
 on:
   push:
     branches: [main]
-    paths-ignore: ["site/**", "wrangler.jsonc"]
+    paths-ignore: ["site/**", "wrangler.jsonc", "nettside-worker/**"]
   pull_request:
-    paths-ignore: ["site/**", "wrangler.jsonc"]
+    paths-ignore: ["site/**", "wrangler.jsonc", "nettside-worker/**"]
   workflow_dispatch:
 
 permissions:

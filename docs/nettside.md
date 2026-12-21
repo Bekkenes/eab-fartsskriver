@@ -1,6 +1,17 @@
 # Nettsiden eabapp.no
 
-Nettsiden ligger i `site/` og er ren statisk HTML og CSS, uten byggesteg. Den publiseres som en Cloudflare Worker med statiske filer. Oppsettet står i `wrangler.jsonc` i rotmappen, blant annet at `site/404.html` vises for adresser som ikke finnes.
+Nettsiden ligger i `site/` og er ren statisk HTML og CSS, uten byggesteg. Den engelske versjonen ligger i `site/en/`.
+
+## Språk
+
+En liten Worker (`nettside-worker/index.js`) kjører bare for forsiden `/` og velger språk, uten informasjonskapsler og uten å lagre noe:
+
+- Nettleser på norsk (nb, no, nn): norsk.
+- Besøk fra Norge med nettleser på engelsk eller uten språk: norsk.
+- Alle andre (også sjåfører i Norge med polsk, litauisk osv.): videresendes til `/en/`.
+- `/?sprak=nb` viser alltid norsk (lenken «Norsk» på de engelske sidene). Søkemotorer sendes ikke videre.
+
+Alle andre adresser serveres direkte som statiske filer. Logikken kan testes med Node uten Cloudflare (`velgSprak` er eksportert). Den publiseres som en Cloudflare Worker med statiske filer. Oppsettet står i `wrangler.jsonc` i rotmappen, blant annet at `site/404.html` vises for adresser som ikke finnes.
 
 ## Koble Cloudflare (gjøres én gang)
 
